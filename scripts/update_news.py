@@ -1,18 +1,28 @@
 #!/usr/bin/env python3
-"""Collect Tehran-city school-status coverage from Google News RSS.
-Publisher identity and URLs are kept in JSON for internal verification only;
-the public UI intentionally does not display them.
+"""Collect public Tehran-city school news from RSS and an official public Telegram feed.
+
+Publisher details are used only for internal verification and are removed from
+the public JSON. The collector never declares a school closure automatically.
 """
-import json, os, re, time, hashlib
+import hashlib
+import json
+import random
+import re
+import time
 from datetime import datetime, timezone
-from urllib.parse import quote
-from urllib.request import Request, urlopen
-from xml.etree import ElementTree as ET
+from email.utils import parsedate_to_datetime
 from html import unescape
 from html.parser import HTMLParser
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlparse
+from urllib.request import Request, urlopen
+from xml.etree import ElementTree as ET
+from zoneinfo import ZoneInfo
 
 OUT = "news.json"
-UA = "Mozilla/5.0 (compatible; TehranSchoolMonitor/1.0)"
+UA = "Mozilla/5.0 (compatible; TehranSchoolMonitor/2.0; +https://github.com/alimansouri8825-byte/tehran-school)"
+TEHRAN = ZoneInfo("Asia/Tehran")
+
 QUERIES = [
     '"تعطیلی مدارس" تهران',
     '"غیرحضوری" مدارس تهران',
@@ -21,12 +31,14 @@ QUERIES = [
     '(site:irna.ir OR site:isna.ir OR site:mehrnews.com OR site:tasnimnews.com OR site:farsnews.ir OR site:iribnews.ir) تهران مدارس تعطیلی',
 ]
 OFFICIAL_DOMAINS = ("tehran.medu.gov.ir", "medu.gov.ir", "gov.ir", "ostan-th.ir")
-EXCLUDE = ("کرج", "البرز", "پردیس", "دماوند", "فیروزکوه", "ورامین", "قرچک",
-           "پاکدشت", "شهریار", "قدس", "ملارد", "رباط کریم", "اسلامشهر",
-           "بهارستان", "ری", "شمیرانات", "رودهن", "بومهن", "لواسان")
-TEHRAN_TERMS = ("تهران", "شهر تهران", "تهرانی", "پایتخت")
-TERMS = ("مدرسه", "مدارس", "کلاس")
+OFFICIAL_TELEGRAM = "irimedu"
+EXCLUDE = (
+    "کرج", "البرز", "پردیس", "دماوند", "فیروزکوه", "ورامین", "قرچک",
+    "پاکدشت", "شهریار", "قدس", "ملارد", "رباط کریم", "اسلامشهر",
+    "بهارستان", "ری", "شمیرانات", "رودهن", "بومهن", "لواسان",
+)
 STATUS_TERMS = ("تعطیل", "غیرحضوری", "غیر حضوری", "مجازی", "حضوری", "تعلیق")
+SCHOOL_TERMS = ("مدرسه", "مدارس", "کلاس", "دانش‌آموز", "دانش آموز")
 REASONS = [
     (("آلودگی هوا", "آلودگی"), "آلودگی هوا"),
     (("برف", "یخبندان", "سرما", "بارش"), "شرایط جوی، برف یا سرمای شدید"),
@@ -34,158 +46,262 @@ REASONS = [
     (("ناترازی انرژی", "مدیریت مصرف انرژی", "کمبود برق", "گاز"), "مدیریت مصرف انرژی"),
     (("زلزله", "شرایط اضطراری"), "شرایط اضطراری"),
 ]
-def clean(s):
-    s = unescape(re.sub(r"<[^>]+>", " ", s or ""))
-    return re.sub(r"\s+", " ", s).strip()
-def fetch(url):
-    req = Request(url, headers={"User-Agent": UA})
+
+def clean(value):
+    value = unescape(re.sub(r"<[^>]+>", " ", value or ""))
+    value = value.replace("\u200c", " ")
+    return re.sub(r"\s+", " ", value).strip()
+
+def fetch(url, timeout=18):
+    request = Request(url, headers={
+        "User-Agent": UA,
+        "Accept": "application/rss+xml, application/xml, text/html;q=0.9, */*;q=0.8",
+        "Accept-Language": "fa-IR,fa;q=0.9,en;q=0.5",
+    })
+    last_error = None
     for attempt in range(3):
         try:
-            with urlopen(req, timeout=18) as res:
-                return res.read()
-        except Exception as exc:
-            if getattr(exc, "code", None) == 429 and attempt < 2:
-                time.sleep(4 * (attempt + 1))
-                continue
-            raise
-def local_date(dt):
-    return dt.astimezone(timezone.utc).isoformat() if dt else None
-def parse_date(s):
-    if not s: return None
-    try:
-        from email.utils import parsedate_to_datetime
-        d = parsedate_to_datetime(s)
-        return d.astimezone(timezone.utc)
-    except Exception: return None
-class ImageMeta(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.image = ""
-    def handle_starttag(self, tag, attrs):
-        if tag.lower() != "meta": return
-        a = dict(attrs)
-        key = (a.get("property") or a.get("name") or "").lower()
-        if key in ("og:image", "twitter:image", "twitter:image:src"):
-            value = (a.get("content") or "").strip()
-            if value.startswith("https://") and not self.image:
-                self.image = value
+            with urlopen(request, timeout=timeout) as response:
+                return response.read()
+        except (HTTPError, URLError, TimeoutError, OSError) as exc:
+            last_error = exc
+            code = getattr(exc, "code", None)
+            retryable = code == 429 or (code is not None and 500 <= code < 600) or isinstance(exc, (URLError, TimeoutError, TimeoutError))
+            if attempt == 2 or not retryable:
+                break
+            time.sleep((3, 7)[attempt] + random.random())
+    raise last_error
 
-def extract_image(url):
-    if not url.startswith("https://"): return ""
+def parse_date(value):
+    if not value:
+        return None
     try:
-        req = Request(url, headers={"User-Agent": UA})
-        with urlopen(req, timeout=5) as res:
-            raw = res.read(450000).decode("utf-8", "ignore")
-        parser = ImageMeta()
-        parser.feed(raw)
-        return parser.image
+        dt = parsedate_to_datetime(value)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
     except Exception:
-        return ""
+        try:
+            dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(timezone.utc)
+        except Exception:
+            return None
+
+def iso(value):
+    return value.astimezone(timezone.utc).isoformat() if value else None
+
+def is_excluded_region(text):
+    # Match complete Persian words/phrases, not accidental substrings such as
+    # «ری» inside «غیرحضوری».
+    for place in EXCLUDE:
+        if re.search(r"(?<!\w)" + re.escape(place) + r"(?!\w)", text):
+            return True
+    return False
 
 def region_ok(text):
-    t = text.replace("ي","ی").replace("ك","ک")
-    if any(x in t for x in EXCLUDE): return False
-    return (any(x in t for x in TEHRAN_TERMS)
-            and any(x in t for x in TERMS)
-            and any(x in t for x in STATUS_TERMS))
-def kind_for(domain, title, summary):
-    if any(domain.endswith(d) for d in OFFICIAL_DOMAINS):
-        return "official"
-    return "media"
+    normalized = clean(text).replace("ي", "ی").replace("ك", "ک")
+    return (
+        "تهران" in normalized
+        and any(term in normalized for term in SCHOOL_TERMS)
+        and any(term in normalized for term in STATUS_TERMS)
+        and not is_excluded_region(normalized)
+    )
+
 def reason_for(text):
     for words, label in REASONS:
-        if any(w in text for w in words): return label
+        if any(word in text for word in words):
+            return label
     return "دلیل هنوز به‌صورت رسمی اعلام نشده است."
-def main():
-    now = datetime.now(timezone.utc)
-    articles, errors, seen = [], [], set()
+
+def article_id(title):
+    normalized = re.sub(r"[^\w]", "", title.lower())
+    return hashlib.sha1(normalized.encode("utf-8")).hexdigest()
+
+class TelegramParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.messages = []
+        self.current = None
+        self.capture_text = False
+        self.capture_depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        classes = (attrs.get("class") or "").split()
+        if tag == "div" and "tgme_widget_message_wrap" in classes:
+            self.current = {"text": "", "published": None, "url": ""}
+        if self.current is None:
+            return
+        if tag == "div" and "tgme_widget_message_text" in classes:
+            self.capture_text = True
+            self.capture_depth = 1
+        elif self.capture_text and tag not in ("br", "img", "hr", "meta", "link", "input"):
+            self.capture_depth += 1
+        if tag == "a" and "tgme_widget_message_date" in classes:
+            self.current["published"] = parse_date(attrs.get("datetime"))
+            self.current["url"] = attrs.get("href", "")
+
+    def handle_startendtag(self, tag, attrs):
+        if self.capture_text and tag == "br" and self.current is not None:
+            self.current["text"] += " "
+
+    def handle_data(self, data):
+        if self.capture_text and self.current is not None:
+            self.current["text"] += data
+
+    def handle_endtag(self, tag):
+        if self.capture_text:
+            self.capture_depth -= 1
+            if self.capture_depth <= 0:
+                self.capture_text = False
+                self.capture_depth = 0
+        if tag == "div" and self.current is not None and not self.capture_text:
+            # The wrapper closes after its text/date descendants.
+            # Keep only meaningful entries; nested divs are harmlessly
+            # filtered by checking for the text block having been collected.
+            if self.current.get("text", "").strip():
+                self.messages.append(self.current)
+                self.current = None
+
+def collect_telegram(articles, seen, errors):
+    url = f"https://t.me/s/{OFFICIAL_TELEGRAM}"
+    try:
+        raw = fetch(url, timeout=14).decode("utf-8", "replace")
+        parser = TelegramParser()
+        parser.feed(raw)
+        for message in parser.messages:
+            text = clean(message.get("text"))
+            if not text or not region_ok(text):
+                continue
+            title = text[:180].strip()
+            key = article_id(title)
+            if key in seen:
+                continue
+            seen.add(key)
+            published = message.get("published")
+            articles.append({
+                "id": key,
+                "title": title,
+                "summary": text[:420],
+                "published": iso(published),
+                "image": "",
+                "kind": "official",
+                "regionLabel": "شهر تهران",
+                "sourceName": "وزارت آموزش‌وپرورش / کانال عمومی رسمی",
+                "sourceUrl": url,
+                "articleUrl": message.get("url") or url,
+                "domain": "t.me",
+                "reasonCandidate": reason_for(text),
+            })
+    except Exception as exc:
+        errors.append({"source": "official_public_feed", "error": str(exc)[:160]})
+
+def collect_google_news(articles, seen, errors):
     for query in QUERIES:
-        url = "https://news.google.com/rss/search?q=" + quote(query + " when:3d") + "&hl=fa&gl=IR&ceid=IR:fa"
+        url = "https://news.google.com/rss/search?q=" + quote(query + " when:7d") + "&hl=fa&gl=IR&ceid=IR:fa"
         try:
             root = ET.fromstring(fetch(url))
             for item in root.findall(".//item"):
                 title = clean(item.findtext("title"))
-                desc = clean(item.findtext("description"))
+                summary = clean(item.findtext("description"))
                 link = (item.findtext("link") or "").strip()
-                pub = parse_date(item.findtext("pubDate"))
-                source_el = item.find("source")
-                publisher = clean(source_el.text if source_el is not None else "")
-                source_url = source_el.attrib.get("url","") if source_el is not None else ""
-                full = title + " " + desc
-                if not title or not link or not region_ok(full): continue
-                key = hashlib.sha1(re.sub(r"[^\w]", "", title.lower()).encode("utf-8")).hexdigest()
-                if key in seen: continue
+                published = parse_date(item.findtext("pubDate"))
+                source = item.find("source")
+                publisher = clean(source.text if source is not None else "")
+                source_url = source.attrib.get("url", "") if source is not None else ""
+                combined = title + " " + summary
+                if not title or not link or not region_ok(combined):
+                    continue
+                key = article_id(title)
+                if key in seen:
+                    continue
                 seen.add(key)
-                domain = ""
-                try:
-                    from urllib.parse import urlparse
-                    domain = urlparse(source_url or link).netloc.lower()
-                except Exception: pass
-                kind = kind_for(domain, title, desc) if publisher else "unconfirmed"
-                # Prefer a thumbnail supplied by the feed; otherwise try the publisher preview.
+                domain = urlparse(source_url or link).netloc.lower()
+                official = bool(publisher) and any(domain.endswith(d) for d in OFFICIAL_DOMAINS)
                 image = ""
-                for tag in ("{http://search.yahoo.com/mrss/}thumbnail", "{http://search.yahoo.com/mrss/}content"):
+                for tag in (
+                    "{http://search.yahoo.com/mrss/}thumbnail",
+                    "{http://search.yahoo.com/mrss/}content",
+                ):
                     node = item.find(tag)
-                    if node is not None:
-                        candidate = node.attrib.get("url", "")
-                        if candidate.startswith("https://"):
-                            image = candidate
-                            break
+                    candidate = node.attrib.get("url", "") if node is not None else ""
+                    if candidate.startswith("https://"):
+                        image = candidate
+                        break
                 articles.append({
-                    "id": key, "title": title, "summary": desc[:420],
-                    "published": local_date(pub), "image": image,
-                    "kind": kind, "regionLabel": "شهر تهران",
-                    "sourceName": publisher, "sourceUrl": source_url,
-                    "articleUrl": link, "domain": domain,
-                    "reasonCandidate": reason_for(full)
+                    "id": key,
+                    "title": title,
+                    "summary": summary[:420],
+                    "published": iso(published),
+                    "image": image,
+                    "kind": "official" if official else ("media" if publisher else "unconfirmed"),
+                    "regionLabel": "شهر تهران",
+                    "sourceName": publisher,
+                    "sourceUrl": source_url,
+                    "articleUrl": link,
+                    "domain": domain,
+                    "reasonCandidate": reason_for(combined),
                 })
         except Exception as exc:
-            errors.append({"query": query, "error": str(exc)[:180]})
-        time.sleep(0.8)
-    articles.sort(key=lambda x: x.get("published") or "", reverse=True)
-    # Fetch preview images for a small recent batch only.
-    for article in articles[:18]:
-        if not article["image"]:
-            article["image"] = extract_image(article["articleUrl"])
-    # No automatic closure decision from media coverage. A verified official
-    # statement needs a direct official-source match and explicit status phrase.
+            errors.append({"source": "news_search", "error": str(exc)[:160]})
+        time.sleep(0.7)
+
+def main():
+    now = datetime.now(timezone.utc)
+    articles, errors, seen = [], [], set()
+
+    # Direct public feed from the Ministry's public information channel.
+    collect_telegram(articles, seen, errors)
+    # Multiple independent searches broaden media coverage; rate limits are retried.
+    collect_google_news(articles, seen, errors)
+
+    articles.sort(key=lambda item: item.get("published") or "", reverse=True)
+
     status = {
-        "value": "unknown", "official": False,
+        "value": "unknown",
+        "official": False,
         "reason": "دلیل رسمی هنوز اعلام نشده است.",
         "forDate": None,
-        "note": "گزارش رسانه‌ای به‌تنهایی وضعیت قطعی مدارس را مشخص نمی‌کند."
+        "note": "گزارش رسانه‌ای به‌تنهایی وضعیت قطعی مدارس را مشخص نمی‌کند.",
     }
+    # Even an official-looking search snippet is not enough to decide closure:
+    # full notice, effective date and geographic scope must be reviewed.
     official_candidates = [a for a in articles if a["kind"] == "official"]
-    for a in official_candidates:
-        t = a["title"] + " " + a["summary"]
-        if any(k in t for k in ("غیرحضوری", "مجازی", "تعطیل", "تعطیلی", "حضوری")):
-            # A headline from an official-domain result can be shown as an
-            # official candidate; the status remains unknown until human review
-            # because RSS snippets may be incomplete or refer to another date.
-            status["note"] = "اطلاعیه‌ای از دامنه رسمی پیدا شده، اما تاریخ و دامنه دقیق اجرا نیازمند بررسی متن کامل است."
+    for article in official_candidates:
+        text = article["title"] + " " + article["summary"]
+        if any(term in text for term in STATUS_TERMS):
+            status["note"] = "گزارشی از یک منبع رسمی پیدا شده؛ اما تاریخ و محدوده اجرای اطلاعیه باید از متن کامل بررسی شود."
             break
-    # Strip publisher identity and article URLs before publishing the public
-    # JSON feed. They are used only during collection and classification.
+
     public_articles = [
-        {k: v for k, v in article.items()
-         if k not in ("sourceName", "sourceUrl", "articleUrl", "domain")}
+        {key: value for key, value in article.items()
+         if key not in ("sourceName", "sourceUrl", "articleUrl", "domain")}
         for article in articles[:80]
     ]
+    total_checks = len(QUERIES) + 1
+    success_checks = total_checks - len(errors)
+    local_now = now.astimezone(TEHRAN)
     data = {
-        "generatedAt": now.isoformat(), "lastChecked": now.isoformat(),
-        "sourcesMonitored": len(QUERIES),
+        "generatedAt": iso(now),
+        "lastChecked": iso(now),
+        "lastCheckedTehran": local_now.isoformat(),
+        "sourcesMonitored": total_checks,
         "healthLabel": "پایش انجام شد" if not errors else "برخی دریافت‌ها ناموفق بود",
-        "healthPercent": round(100 * (len(QUERIES)-len(errors)) / len(QUERIES)),
-        "errors": errors, "status": status,
+        "healthPercent": round(100 * success_checks / total_checks),
+        "errors": errors,
+        "status": status,
         "prediction": {
             "label": "شواهد کافی نیست",
-            "detail": "تا دریافت داده‌های قابل‌اتکا و چندمنبعی، پیش‌بینی تعطیلی ارائه نمی‌شود."
+            "detail": "تا دریافت داده‌های قابل‌اتکا و چندمنبعی، پیش‌بینی تعطیلی ارائه نمی‌شود.",
         },
         "history": [],
-        "articles": public_articles
+        "articles": public_articles,
     }
-    with open(OUT, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-    print("articles:", len(articles), "errors:", len(errors))
+    with open(OUT, "w", encoding="utf-8") as file:
+        json.dump(data, file, ensure_ascii=False, indent=2)
+    print(f"articles={len(articles)} successful_checks={success_checks}/{total_checks} errors={len(errors)}")
+
 if __name__ == "__main__":
     main()
