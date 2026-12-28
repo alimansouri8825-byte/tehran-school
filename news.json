@@ -1,28 +1,20 @@
 {
-  "generatedAt": "2026-12-28T10:01:27.853483+00:00",
-  "lastChecked": "2026-12-28T10:01:27.853483+00:00",
+  "generatedAt": "2026-12-28T10:01:57.592496+00:00",
+  "lastChecked": "2026-12-28T10:01:57.592496+00:00",
   "sourcesMonitored": 12,
   "healthLabel": "برخی دریافت‌ها ناموفق بود",
-  "healthPercent": 58,
+  "healthPercent": 75,
   "errors": [
     {
-      "query": "\"تعطیلی مدارس\" تهران",
+      "query": "\"مدارس تهران\" \"حضوری\"",
       "error": "HTTP Error 429: Too Many Requests"
     },
     {
-      "query": "\"غیرحضوری\" مدارس تهران",
-      "error": "HTTP Error 429: Too Many Requests"
-    },
-    {
-      "query": "\"آموزش و پرورش شهر تهران\" تعطیلی",
+      "query": "site:mehrnews.com تهران تعطیلی مدارس",
       "error": "HTTP Error 429: Too Many Requests"
     },
     {
       "query": "site:tasnimnews.com تهران تعطیلی مدارس",
-      "error": "HTTP Error 429: Too Many Requests"
-    },
-    {
-      "query": "site:farsnews.ir تهران تعطیلی مدارس",
       "error": "HTTP Error 429: Too Many Requests"
     }
   ],
@@ -47,10 +39,6 @@
       "image": "",
       "kind": "official",
       "regionLabel": "شهر تهران",
-      "sourceName": "وزارت آموزش و پرورش",
-      "sourceUrl": "https://tehran.medu.gov.ir",
-      "articleUrl": "https://news.google.com/rss/articles/CBMiQEFVX3lxTFBfRC1ZSnhZdnF5dE9ZaUg2SFNNZk9YSzVvZG5CM3BZVjJ5enNmZjVGRUdha1FuV3R4bkoyQVBYUnk?oc=5",
-      "domain": "tehran.medu.gov.ir",
       "reasonCandidate": "دلیل هنوز به‌صورت رسمی اعلام نشده است."
     }
   ]
