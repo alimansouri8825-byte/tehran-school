@@ -40,10 +40,24 @@ body.reduce *{animation:none!important;transition:none!important;scroll-behavior
 @keyframes mgIntroLogo{50%{transform:translateY(-7px) scale(1.045);filter:drop-shadow(0 0 28px #25dfffaa) drop-shadow(0 0 44px #885cff77)}}
 @keyframes mgIntroSpark{50%{transform:scale(1.8);opacity:.45}}
 @media(prefers-reduced-motion:reduce){.mg-cinematic-intro:before,.mg-cinematic-intro:after,.mg-intro-grid,.mg-intro-logo,.mg-intro-spark{animation:none!important}.mg-cinematic-intro{transition:none!important}}
-</style><style>.site-loader-line i{animation:none}.site-loader.is-active .site-loader-line i{animation:siteLoaderProgress 5s linear forwards}</style></head>
+</style><style>.site-loader-line i{animation:none}.site-loader.is-active .site-loader-line i{animation:siteLoaderProgress 5s linear forwards}</style>
+<style id="overdrive-cinematic-brand-upgrade">
+/* OVERDRIVE CIRCUIT — unified cinematic identity */
+.site-loader{background:radial-gradient(ellipse at 50% 42%,#122b42 0%,#080d18 48%,#03050a 100%)}
+.site-loader-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.site-loader-maker{font-size:clamp(27px,6.5vw,43px);font-weight:1000;letter-spacing:clamp(2px,.55vw,5px);line-height:1.12;color:#f5fbff;text-shadow:0 0 12px #35dfff88,0 0 32px #8b45ff66;margin:0 0 17px;direction:ltr}
+.site-loader-logo{width:clamp(82px,13vw,112px);height:clamp(82px,13vw,112px);margin:0 auto 15px;border-color:#35dfff;box-shadow:0 0 24px #35dfff44,0 0 42px #8b45ff22}
+.site-loader-name{font-size:clamp(12px,2.1vw,15px);font-weight:800;letter-spacing:3px;color:#8cecff;margin-top:0;direction:ltr}
+.site-loader-tagline{margin-top:8px;font-size:9px;letter-spacing:1.8px;line-height:1.8;color:#8b9db6;direction:ltr}
+.site-loader-percent{margin-top:20px}
+.mg-intro-brand{position:relative;z-index:3;margin:0 0 12px;font-size:clamp(25px,5.4vw,43px);font-weight:1000;letter-spacing:clamp(2px,.5vw,5px);line-height:1.1;color:#f5fbff;text-shadow:0 0 14px #35dfff99,0 0 34px #8b45ff66;direction:ltr;text-align:center}
+@media(max-width:520px){.site-loader-tagline{font-size:8px;letter-spacing:1px}.mg-intro-brand{letter-spacing:1.8px}}
+@media(prefers-reduced-motion:reduce){.site-loader-logo{animation:none}}
+</style>
+</head>
 <body>
 <div class="topline"></div>
-<div class="mg-cinematic-intro" id="mg-cinematic-intro" aria-label="افتتاحیه سینمایی پنج ثانیه‌ای TEHRAN SCHOOL"><div class="mg-intro-grid" aria-hidden="true"></div><span class="mg-intro-spark one" aria-hidden="true"></span><span class="mg-intro-spark two" aria-hidden="true"></span><div class="mg-intro-content"><img class="mg-intro-logo" src="./assets/brand/mansouri-game-overdrive-circuit.svg" alt="OVERDRIVE CIRCUIT"><div class="mg-intro-site">TEHRAN SCHOOL</div><div class="mg-intro-line"></div><div class="mg-intro-caption">تجربه‌ای تازه، با نگاهی دقیق‌تر</div></div></div><div class="site-loader" id="site-loader" role="status" aria-label="در حال بارگذاری TEHRAN SCHOOL"><div class="site-loader-inner"><img class="site-loader-logo" src="./assets/brand/mansouri-game-overdrive-circuit.svg" alt="لوگوی مشترک MANSOURI GAME — OVERDRIVE CIRCUIT"><div class="site-loader-name">TEHRAN SCHOOL</div><div class="site-loader-line"><i></i></div></div></div>
+<div class="mg-cinematic-intro" id="mg-cinematic-intro" aria-label="افتتاحیه سینمایی پنج ثانیه‌ای TEHRAN SCHOOL"><div class="mg-intro-grid" aria-hidden="true"></div><span class="mg-intro-spark one" aria-hidden="true"></span><span class="mg-intro-spark two" aria-hidden="true"></span><div class="mg-intro-content"><div class="mg-intro-brand">OVERDRIVE CIRCUIT</div><img class="mg-intro-logo" src="./assets/brand/mansouri-game-overdrive-circuit.svg" alt="OVERDRIVE CIRCUIT"><div class="mg-intro-site">TEHRAN SCHOOL</div><div class="mg-intro-line"></div><div class="mg-intro-caption">تجربه‌ای تازه، با نگاهی دقیق‌تر</div></div></div><div class="site-loader" id="site-loader" role="status" aria-label="در حال بارگذاری TEHRAN SCHOOL"><div class="site-loader-inner"><div class="site-loader-maker">OVERDRIVE CIRCUIT</div><img class="site-loader-logo" src="./assets/brand/mansouri-game-overdrive-circuit.svg" alt="لوگوی مشترک MANSOURI GAME — OVERDRIVE CIRCUIT"><div class="site-loader-name">TEHRAN SCHOOL</div><div class="site-loader-tagline">CINEMATIC EXPERIENCE&nbsp; • &nbsp;POWERED BY INNOVATION</div><div class="site-loader-line"><i></i></div></div></div>
 <header class="header"><div class="wrap headin">
 <a class="brand" href="#" aria-label="صفحه اصلی"><img class="brand-logo" src="./assets/brand/mansouri-game-overdrive-circuit.svg" alt="لوگوی MANSOURI GAME"><span><strong>TEHRAN SCHOOL</strong><small>POWERED BY MANSOURI GAME</small></span></a>
 <div class="nav"><a class="about-link" href="./about.html">درباره ما</a><span class="livepill">● پایش خودکار</span><button id="refreshBtn">بروزرسانی</button><button id="settingsBtn">⚙ تنظیمات</button></div>
