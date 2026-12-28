@@ -258,12 +258,12 @@ def extract_image(item):
         item.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") or "",
     ]
     for field in html_fields:
-        match = re.search(r"<img\\b[^>]*?src=[\\\"'](https?://[^\\\"']+)[\\\"']", field, re.I)
+        match = re.search(r"<img\b[^>]*?src=[\"'](https?://[^\"']+)[\"']", field, re.I)
         if match:
             candidates.append(unescape(match.group(1)))
     for candidate in candidates:
         candidate = candidate.strip()
-        if candidate.startswith("https://") and not any(ch in candidate for ch in '<>"\\' '):
+        if candidate.startswith("https://"):
             return candidate
     return ""
 
