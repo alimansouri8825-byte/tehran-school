@@ -255,6 +255,12 @@ def collect_google_news(articles, seen, errors):
 def main():
     now = datetime.now(timezone.utc)
     articles, errors, seen = [], [], set()
+    previous = {}
+    try:
+        with open(OUT, "r", encoding="utf-8") as old_file:
+            previous = json.load(old_file)
+    except Exception:
+        previous = {}
 
     # Direct public feed from the Ministry's public information channel.
     collect_telegram(articles, seen, errors)
@@ -287,9 +293,11 @@ def main():
     total_checks = len(QUERIES) + 1
     success_checks = total_checks - len(errors)
     local_now = now.astimezone(TEHRAN)
+    last_successful = iso(now) if not errors else previous.get("lastSuccessful")
     data = {
         "generatedAt": iso(now),
         "lastChecked": iso(now),
+        "lastSuccessful": last_successful,
         "lastCheckedTehran": local_now.isoformat(),
         "sourcesMonitored": total_checks,
         "healthLabel": "پایش انجام شد" if not errors else "برخی دریافت‌ها ناموفق بود",
