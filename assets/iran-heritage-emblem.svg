@@ -1,80 +1,101 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
-<title id="title">نشان میراث ایران باستان</title><desc id="desc">نشان گرافیکی الهام‌گرفته از آرامگاه کوروش، دروازه ملل و ستون‌های آپادانا در تخت جمشید</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">IRAN HERITAGE — Achaemenid seal</title>
+<desc id="desc">A detailed original heraldic emblem inspired by the Gate of All Nations at Persepolis, Apadana double-bull column capitals, and the six-tier stepped Tomb of Cyrus at Pasargadae.</desc>
 <defs>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".24" stop-color="#d8ae62"/><stop offset=".52" stop-color="#fff0bd"/><stop offset=".78" stop-color="#9c6c2d"/><stop offset="1" stop-color="#f6d990"/></linearGradient>
- <linearGradient id="stone" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#f2dcae"/><stop offset=".5" stop-color="#b98a50"/><stop offset="1" stop-color="#6e482b"/></linearGradient>
- <radialGradient id="bg"><stop stop-color="#17251a"/><stop offset=".72" stop-color="#090e0a"/><stop offset="1" stop-color="#030504"/></radialGradient>
- <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <pattern id="hach" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12L12 0" stroke="#f8dfa7" stroke-opacity=".14" stroke-width="1"/></pattern>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c4"/><stop offset=".3" stop-color="#d7ad68"/><stop offset=".58" stop-color="#f6dfaa"/><stop offset="1" stop-color="#805426"/></linearGradient>
+ <linearGradient id="limestone" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#f0dfbd"/><stop offset=".42" stop-color="#c5a477"/><stop offset="1" stop-color="#80603b"/></linearGradient>
+ <linearGradient id="shadowstone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d9bd8c"/><stop offset="1" stop-color="#735332"/></linearGradient>
+ <radialGradient id="field"><stop stop-color="#17241a"/><stop offset=".72" stop-color="#0a100b"/><stop offset="1" stop-color="#050806"/></radialGradient>
+ <pattern id="stonegrain" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M1 4l3-1m4 7 3-2" stroke="#fff0c4" stroke-opacity=".14" stroke-width="1"/></pattern>
+ <filter id="soft"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <g id="bullCapital" stroke="#745431" stroke-width="1.5" stroke-linejoin="round">
+  <path d="M-25 0q-6-5-3-13l9-8 9 5 10-9 10 9 9-5 9 8q3 8-3 13l-9 5h-32z" fill="url(#limestone)"/>
+  <path d="M-18-17l-12-13 17 5 6 10m21-2 6-10 17-5-12 13" fill="none" stroke-width="3"/>
+  <path d="M-15-9q6-5 12 0m7 0q6-5 12 0M-8-1l8 5 8-5" fill="none" stroke-width="1.4"/>
+  <path d="M-22 4h44v5h-44z" fill="url(#gold)"/>
+ </g>
+ <g id="lamassu" stroke="#725332" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+  <!-- wing and feather rows -->
+  <path d="M-25-3q-12-24-5-48 5-13 17-12 12 2 17 17l-4 9-9-5-2 12-9-4-1 13z" fill="url(#limestone)"/>
+  <path d="M-27-43l14-12m-13 22 20-15m-16 25 21-14m-17 24 20-13" fill="none" stroke="#8e6d43" stroke-width="1.6"/>
+  <!-- body, four legs and hooves -->
+  <path d="M-26-5q10-12 31-12 22 0 31 12l-4 32-10 11h-39l-10-12z" fill="url(#limestone)"/>
+  <path d="M-22 21l-4 23h10l8-21m28-1 5 22h10l-2-26" fill="none" stroke-width="6"/>
+  <path d="M-29 44h16m28 0h17" stroke="url(#gold)" stroke-width="5"/>
+  <!-- human head and horned crown -->
+  <path d="M-7-17q-13-10-10-27l7-13 19-4 14 12 1 19-10 16-13 4z" fill="url(#limestone)"/>
+  <path d="M-7-58l-13-15 17 7 7-13 8 13 16-7-12 16" fill="none" stroke="url(#gold)" stroke-width="3"/>
+  <path d="M-10-42q8-5 15 0m4 0q5-4 9 0M-5-31q9 7 18 0" fill="none" stroke-width="1.8"/>
+  <!-- curled beard -->
+  <path d="M-8-29l-5 17 7 8 6-8 6 8 7-10-4-14" fill="url(#shadowstone)"/>
+  <path d="M-7-23l-2 12m9-12v13m8-13 2 12" fill="none" stroke="#6d4d2c" stroke-width="1.4"/>
+  <!-- rosette harness -->
+  <path d="M-19 1q20 10 41 0M-14 8q15 8 31 0" fill="none" stroke="#8a663c" stroke-width="1.6"/>
+  <circle cx="1" cy="3" r="4" fill="none" stroke="url(#gold)" stroke-width="1.5"/>
+ </g>
 </defs>
-<circle cx="500" cy="500" r="468" fill="url(#bg)" stroke="url(#gold)" stroke-width="17"/>
-<circle cx="500" cy="500" r="442" fill="none" stroke="#b88b4c" stroke-width="2.5" stroke-dasharray="3 12"/>
-<path d="M500 73l16 27 31-10-5 32 29 15-27 18 5 31-32-7-17 27-17-27-32 7 5-31-27-18 29-15-5-32 31 10z" fill="none" stroke="url(#gold)" stroke-width="4" opacity=".8"/>
-<!-- Gate of All Nations, frontal reconstruction -->
-<g stroke="url(#gold)" stroke-linejoin="round" stroke-linecap="round">
- <path d="M270 632V337l42-46h376l42 46v295" fill="#171b13" stroke-width="10"/>
- <path d="M290 337l40-39h340l40 39" fill="none" stroke-width="7"/>
- <path d="M314 333h372v296H314z" fill="url(#hach)" stroke-width="4"/>
- <path d="M425 629V411q0-67 75-67t75 67v218" fill="#080d09" stroke-width="9"/>
- <path d="M443 628V415q0-47 57-47t57 47v213" fill="none" stroke-width="3"/>
- <path d="M407 350h186M407 364h186M398 383h204" fill="none" stroke-width="4"/>
- <path d="M320 330h360M338 309h324M365 289h270" fill="none" stroke-width="5"/>
- <path d="M345 288l20-28h270l20 28" fill="none" stroke-width="6"/>
- <path d="M330 403h72M598 403h72M330 421h72M598 421h72" fill="none" stroke-width="3"/>
- <!-- decorative rosettes -->
- <g fill="none" stroke-width="3"><circle cx="365" cy="385" r="12"/><circle cx="635" cy="385" r="12"/><path d="M365 370v30m-15-15h30m-26-11l22 22m0-22l-22 22M635 370v30m-15-15h30m-26-11l22 22m0-22l-22 22"/></g>
- <!-- upper crenellated parapet -->
- <path d="M285 282v-28h32v18h34v-25h34v25h230v-25h34v25h34v-18h32v28" fill="none" stroke-width="6"/>
- <!-- side pilasters -->
- <path d="M292 345h28v283h-28zM680 345h28v283h-28z" fill="#8f693e" fill-opacity=".25" stroke-width="4"/>
- <path d="M301 362h10v248h-10zM689 362h10v248h-10z" fill="url(#hach)" stroke-width="2"/>
-</g>
-<!-- Lamassu guardians, mirrored, simplified relief anatomy -->
-<g stroke="url(#gold)" stroke-width="5" stroke-linejoin="round" fill="#a77a43" fill-opacity=".22">
- <g id="bull">
-  <path d="M332 580q-9-53 14-92l20-33 10-49 27-15 28 18 5 36q22 15 24 43l-7 70-22 26-87 0z"/>
-  <path d="M367 455q-16-30-8-59l18-25 34 3 19 24-5 34-23 27z" fill="#d2aa6c"/>
-  <path d="M373 401l-20-26 4 37M414 399l20-24-5 39" fill="none"/>
-  <path d="M379 419q12-9 25 0m-24 13q12 8 25 0m-18 15l7 6 8-6" fill="none" stroke-width="3"/>
-  <path d="M362 458q-25 23-19 64l18 42m68-103q24 25 14 67l-20 34" fill="none"/>
-  <path d="M347 472q-30-22-43-54m48 64q-31-6-48-25m56 44q-29 5-49-7" fill="none" stroke-width="4"/>
-  <path d="M359 554l-5 44h20l10-43m36 0l6 43h20l-4-48" fill="none"/>
-  <path d="M349 599h34m39 0h35" fill="none" stroke-width="7"/>
-  <path d="M367 477q22 18 49 1m-47 18q24 17 48 0m-42 17q20 13 39 0" fill="none" stroke-width="3"/>
+<!-- royal shield -->
+<path d="M256 13 453 80v159c0 119-75 205-197 259C134 444 59 358 59 239V80z" fill="url(#field)" stroke="url(#gold)" stroke-width="10"/>
+<path d="M256 31 435 91v145c0 106-67 184-179 235C144 420 77 342 77 236V91z" fill="none" stroke="#39ff68" stroke-opacity=".36" stroke-width="2.4"/>
+<path d="M256 44 421 99v134c0 95-59 166-165 217C150 399 91 328 91 233V99z" fill="none" stroke="url(#gold)" stroke-opacity=".42" stroke-width="1.4"/>
+<!-- ornamental rosettes -->
+<g fill="none" stroke="url(#gold)" stroke-width="2" opacity=".8"><path d="M256 54v22m-11-11h22m-19-8 16 16m0-16-16 16"/><circle cx="256" cy="65" r="12"/><circle cx="109" cy="243" r="7"/><circle cx="403" cy="243" r="7"/></g>
+<!-- Apadana columns on the flanks, with true opposed-bull capitals -->
+<g>
+ <g transform="translate(113 158)">
+  <use href="#bullCapital" transform="translate(0 0) scale(.72)"/>
+  <path d="M-15 8h30l-3 9h-24z" fill="url(#gold)" stroke="#745431" stroke-width="1.5"/>
+  <path d="M-12 17h24l8 111h-40z" fill="url(#limestone)" stroke="#745431" stroke-width="2"/>
+  <path d="M-8 23v98m8-98v98m8-98v98" stroke="#896943" stroke-width="1.5" fill="none"/>
+  <path d="M-20 128h40v8h-40zM-25 136h50v6h-50z" fill="url(#gold)" stroke="#745431" stroke-width="1.5"/>
  </g>
- <use href="#bull" transform="translate(1000 0) scale(-1 1)"/>
-</g>
-<!-- Apadana columns rising behind gate -->
-<g stroke="url(#gold)" stroke-linejoin="round" fill="#b68b53" fill-opacity=".18">
- <g stroke-width="5">
-  <path d="M202 621V395h42v226zM756 621V395h42v226z"/>
-  <path d="M194 395h58l-7-19h-44zM748 395h58l-7-19h-44z"/>
-  <path d="M185 376h76l-8-13h-60zM739 376h76l-8-13h-60z"/>
-  <path d="M202 621h42v15h-42zM756 621h42v15h-42z"/>
-  <path d="M207 411h32m-32 18h32m-32 18h32m-32 18h32m-32 18h32m-32 18h32m-32 18h32m-32 18h32m-32 18h32m-32 18h32" fill="none" stroke-width="2.5"/>
-  <path d="M761 411h32m-32 18h32m-32 18h32m-32 18h32m-32 18h32m-32 18h32m-32 18h32m-32 18h32m-32 18h32m-32 18h32" fill="none" stroke-width="2.5"/>
-  <!-- double-bull capitals -->
-  <path d="M185 365l10-26 20-12 20 13 20-13 20 12 10 26zM739 365l10-26 20-12 20 13 20-13 20 12 10 26z" />
-  <path d="M195 340q-3-31 18-36l18 10 7 24m-43 0q-2-24-20-24l-12 13 12 15M749 340q-3-31 18-36l18 10 7 24m-43 0q-2-24-20-24l-12 13 12 15" fill="none" stroke-width="4"/>
+ <g transform="translate(399 158)">
+  <use href="#bullCapital" transform="translate(0 0) scale(.72)"/>
+  <path d="M-15 8h30l-3 9h-24z" fill="url(#gold)" stroke="#745431" stroke-width="1.5"/>
+  <path d="M-12 17h24l8 111h-40z" fill="url(#limestone)" stroke="#745431" stroke-width="2"/>
+  <path d="M-8 23v98m8-98v98m8-98v98" stroke="#896943" stroke-width="1.5" fill="none"/>
+  <path d="M-20 128h40v8h-40zM-25 136h50v6h-50z" fill="url(#gold)" stroke="#745431" stroke-width="1.5"/>
  </g>
 </g>
-<!-- Cyrus tomb in foreground: six receding steps and gabled chamber -->
-<g stroke="url(#gold)" stroke-linejoin="round" stroke-linecap="round">
- <path d="M300 735h400l-28-28H328z" fill="#8b653d" stroke-width="5"/>
- <path d="M324 707h352l-26-27H350z" fill="#a67c49" stroke-width="5"/>
- <path d="M348 680h304l-25-27H373z" fill="#b88b53" stroke-width="5"/>
- <path d="M373 653h254l-20-25H393z" fill="#c69a5e" stroke-width="5"/>
- <path d="M393 628h214l-17-24H410z" fill="#d3ad72" stroke-width="5"/>
- <path d="M411 604h178l-14-19H425z" fill="#dfc18d" stroke-width="5"/>
- <path d="M425 585h150v-93l-75-52-75 52z" fill="#b88b53" fill-opacity=".4" stroke-width="7"/>
- <path d="M425 492l75-52 75 52" fill="none" stroke-width="8"/>
- <path d="M441 504h118v67H441z" fill="url(#hach)" stroke-width="4"/>
- <path d="M459 520h82v51h-82z" fill="#080d09" stroke-width="3"/>
- <path d="M418 585h164M404 604h192" fill="none" stroke-width="4"/>
+<!-- Gate of All Nations: monumental gateway, jambs and stone lintel -->
+<g stroke="#775632" stroke-linejoin="round">
+ <path d="M143 116h226v19H143z" fill="url(#gold)" stroke-width="2.5"/>
+ <path d="M151 135h210v15H151z" fill="url(#limestone)" stroke-width="2"/>
+ <path d="M159 149h28v147h-28zM325 149h28v147h-28z" fill="url(#limestone)" stroke-width="2.5"/>
+ <path d="M165 157v132m7-132v132m7-132v132M331 157v132m7-132v132m7-132v132" stroke="#8e7048" stroke-width="1.5" fill="none"/>
+ <path d="M187 151h138v145H187z" fill="#070b08" stroke="url(#gold)" stroke-width="3.5"/>
+ <path d="M197 161h118v125H197z" fill="none" stroke="#b48b52" stroke-width="1.4"/>
+ <path d="M143 296h226v10H143zM151 306h210v6H151z" fill="url(#gold)" stroke-width="1.5"/>
+ <path d="M150 109h212v5H150z" fill="url(#gold)" stroke-width="1.5"/>
+ <!-- carved rosettes above entrance -->
+ <g fill="none" stroke="url(#gold)" stroke-width="1.5"><circle cx="256" cy="125" r="6"/><path d="M256 116v18m-9-9h18m-15-6 12 12m0-12-12 12"/></g>
 </g>
-<!-- stepped royal terrace foreground line -->
-<path d="M168 753h664M204 771h592M244 789h512" fill="none" stroke="url(#gold)" stroke-width="4" opacity=".8"/>
-<path d="M500 800l18 25-18 25-18-25z" fill="none" stroke="url(#gold)" stroke-width="4"/>
-<text x="500" y="888" fill="url(#gold)" font-family="serif" font-size="54" font-weight="700" letter-spacing="9" text-anchor="middle">PĀRSA</text>
-<text x="500" y="925" fill="#c9aa75" font-family="sans-serif" font-size="18" letter-spacing="5" text-anchor="middle">IRANIAN HERITAGE • ACHAEMENID</text>
+<!-- Lamassu guardians, inward-facing at the gate -->
+<g>
+ <use href="#lamassu" transform="translate(197 245) scale(.82)"/>
+ <use href="#lamassu" transform="translate(315 245) scale(-.82 .82)"/>
+</g>
+<!-- stepped Tomb of Cyrus in the foreground: six receding courses, plain gabled chamber -->
+<g stroke="#765633" stroke-linejoin="round">
+ <!-- broad six-tier plinth -->
+ <path d="M161 390h190l-10-10H171z" fill="#8e6b43" stroke-width="2"/>
+ <path d="M171 380h170l-10-10H181z" fill="url(#shadowstone)" stroke-width="2"/>
+ <path d="M181 370h150l-10-10H191z" fill="url(#limestone)" stroke-width="2"/>
+ <path d="M191 360h130l-9-10H200z" fill="url(#shadowstone)" stroke-width="2"/>
+ <path d="M200 350h112l-8-10h-96z" fill="url(#limestone)" stroke-width="2"/>
+ <path d="M208 340h96l-7-9h-82z" fill="url(#shadowstone)" stroke-width="2"/>
+ <!-- upper rectangular burial chamber -->
+ <path d="M216 331h80v-45h-80z" fill="url(#limestone)" stroke-width="2.5"/>
+ <path d="M216 286l40-22 40 22" fill="url(#shadowstone)" stroke-width="2.5"/>
+ <path d="M222 284l34-18 34 18" fill="none" stroke="#f0dfbd" stroke-width="1.3"/>
+ <!-- single dark doorway; restrained plain masonry -->
+ <path d="M246 331v-25q0-10 10-10t10 10v25z" fill="#080b08" stroke="#684a2c" stroke-width="1.5"/>
+ <path d="M224 292h64M224 300h16m32 0h16" fill="none" stroke="#8b6942" stroke-width="1.2"/>
+ <path d="M205 340h102M196 350h120M187 360h138M177 380h158" fill="none" stroke="#f3d9a8" stroke-opacity=".42" stroke-width="1"/>
+</g>
+<!-- seal base and title -->
+<path d="M145 408h222" stroke="url(#gold)" stroke-width="2"/>
+<text x="256" y="433" text-anchor="middle" fill="url(#gold)" font-family="Georgia,serif" font-size="21" font-weight="700" letter-spacing="3">IRAN HERITAGE</text>
+<text x="256" y="451" text-anchor="middle" fill="#c6a575" font-family="sans-serif" font-size="8.5" letter-spacing="2.1">ACHAEMENID • PĀRSA</text>
+<path d="M236 466l20 13 20-13" fill="none" stroke="url(#gold)" stroke-width="2"/>
 </svg>
