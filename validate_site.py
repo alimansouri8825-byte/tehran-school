@@ -40,11 +40,19 @@ def validate_site():
     parser=HtmlCheck(); parser.feed((root/"index.html").read_text(encoding="utf-8"))
     duplicates=sorted({x for x in parser.ids if parser.ids.count(x)>1})
     if duplicates: raise AssertionError(f"duplicate HTML IDs: {duplicates}")
-    refs=set(re.findall(r"\$\(['\"]([^'\"]+)['\"]\)", "".join(parser.js)))
+    required_air_ids={"airHeading","airAqi","airStatus","airAdvice","airPm25","airPm10","airEuAqi","airUpdated"}
+    missing_air=sorted(required_air_ids-set(parser.ids))
+    if missing_air: raise AssertionError(f"missing air-quality panel IDs: {missing_air}")
+    js="".join(parser.js)
+    if "loadAirQuality" not in js or "tehran-air/data/air-quality.json" not in js:
+        raise AssertionError("TEHRAN AIR data integration is missing")
+    if "90*60*1000" not in js:
+        raise AssertionError("air-data freshness guard is missing")
+    refs=set(re.findall(r"\$\(['\"]([^'\"]+)['\"]\)", js))
     missing=sorted(refs-set(parser.ids))
     if missing: raise AssertionError(f"JS references missing HTML IDs: {missing}")
     with tempfile.NamedTemporaryFile("w",suffix=".js",encoding="utf-8",delete=False) as f:
-        f.write("".join(parser.js)); name=f.name
+        f.write(js); name=f.name
     try: subprocess.run(["node","--check",name],check=True,capture_output=True,text=True)
     finally: Path(name).unlink(missing_ok=True)
     feed=json.loads((root/"news.json").read_text(encoding="utf-8"))
@@ -54,7 +62,7 @@ def validate_site():
         if hidden.intersection(a): raise AssertionError(f"publisher metadata leaked in article {i}")
         for key in ("id","title","kind","regionLabel"):
             if not a.get(key): raise AssertionError(f"article {i} missing {key}")
-    print(f"Dashboard HTML/JS OK; {len(parser.ids)} IDs; feed JSON OK; {len(feed['articles'])} public articles")
+    print(f"Dashboard HTML/JS OK; {len(parser.ids)} IDs; air-quality panel and freshness guard OK; feed JSON OK; {len(feed['articles'])} public articles")
 
 if __name__=="__main__":
     validate_site()
