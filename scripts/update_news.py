@@ -235,6 +235,39 @@ def collect_telegram(articles, seen, errors):
     except Exception as exc:
         errors.append({"source": "official_public_feed", "error": str(exc)[:160]})
 
+def extract_image(item):
+    """Extract a real article image from common RSS media/enclosure/HTML fields."""
+    candidates = []
+    for tag in (
+        "{http://search.yahoo.com/mrss/}thumbnail",
+        "{http://search.yahoo.com/mrss/}content",
+    ):
+        for node in item.findall(tag):
+            url = node.attrib.get("url", "")
+            if url.startswith("//"):
+                url = "https:" + url
+            if url.startswith("https://"):
+                candidates.append(url)
+    for node in item.findall("enclosure"):
+        url = node.attrib.get("url", "")
+        mime = node.attrib.get("type", "").lower()
+        if url.startswith("https://") and (mime.startswith("image/") or not mime):
+            candidates.append(url)
+    html_fields = [
+        item.findtext("description") or "",
+        item.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") or "",
+    ]
+    for field in html_fields:
+        match = re.search(r"<img\\b[^>]*?src=[\\\"'](https?://[^\\\"']+)[\\\"']", field, re.I)
+        if match:
+            candidates.append(unescape(match.group(1)))
+    for candidate in candidates:
+        candidate = candidate.strip()
+        if candidate.startswith("https://") and not any(ch in candidate for ch in '<>"\\' '):
+            return candidate
+    return ""
+
+
 def collect_direct_feeds(articles, seen, errors):
     """Read established Iranian news RSS feeds as a fallback to search RSS."""
     for feed_url in DIRECT_FEEDS:
@@ -351,17 +384,42 @@ def main():
     status = {
         "value": "unknown",
         "official": False,
-        "reason": "دلیل رسمی هنوز اعلام نشده است.",
+        "reason": "وضعیت حضوری یا غیرحضوری هنوز در اطلاعیه رسمیِ قابل‌تأیید اعلام نشده است.",
         "forDate": None,
-        "note": "گزارش رسانه‌ای به‌تنهایی وضعیت قطعی مدارس را مشخص نمی‌کند.",
+        "note": "فقط اطلاعیه رسمیِ همان روز و صریح درباره مدارس شهر تهران می‌تواند وضعیت را تغییر دهد؛ گزارش رسانه‌ای به‌تنهایی کافی نیست.",
     }
-    # Even an official-looking search snippet is not enough to decide closure:
-    # full notice, effective date and geographic scope must be reviewed.
-    official_candidates = [a for a in articles if a["kind"] == "official"]
-    for article in official_candidates:
-        text = article["title"] + " " + article["summary"]
-        if any(term in text for term in STATUS_TERMS):
-            status["note"] = "گزارشی از یک منبع رسمی پیدا شده؛ اما تاریخ و محدوده اجرای اطلاعیه باید از متن کامل بررسی شود."
+    # Only a same-day, explicit mode notice from the public Ministry channel can set status.
+    local_today = now.astimezone(TEHRAN).date()
+    official_candidates = [
+        a for a in articles
+        if a.get("kind") == "official"
+        and a.get("sourceName") == "وزارت آموزش‌وپرورش / کانال عمومی رسمی"
+        and a.get("published")
+        and parse_date(a["published"])
+        and parse_date(a["published"]).astimezone(TEHRAN).date() == local_today
+    ]
+    for article in sorted(official_candidates, key=lambda a: a.get("published") or "", reverse=True):
+        notice_text = clean(article.get("title", "") + " " + article.get("summary", ""))
+        normalized = notice_text.replace("ي", "ی").replace("ك", "ک")
+        if "تهران" not in normalized or not any(term in normalized for term in SCHOOL_TERMS):
+            continue
+        negative_mode = any(term in normalized for term in ("غیرحضوری", "غیر حضوری", "مجازی", "آنلاین"))
+        positive_mode = "حضوری" in normalized and not negative_mode
+        if negative_mode:
+            status.update({
+                "value": "online", "official": True,
+                "reason": "در اطلاعیه رسمی امروز، آموزش مدارس تهران غیرحضوری اعلام شده است.",
+                "forDate": now.astimezone(TEHRAN).strftime("%Y-%m-%d"),
+                "note": "این وضعیت از پیام امروز کانال عمومی وزارت آموزش‌وپرورش استخراج شده است؛ متن اطلاعیه را برای جزئیات پایه‌ها و محدوده بررسی کنید.",
+            })
+            break
+        if positive_mode:
+            status.update({
+                "value": "in_person", "official": True,
+                "reason": "در اطلاعیه رسمی امروز، برگزاری حضوری مدارس تهران اعلام شده است.",
+                "forDate": now.astimezone(TEHRAN).strftime("%Y-%m-%d"),
+                "note": "این وضعیت از پیام امروز کانال عمومی وزارت آموزش‌وپرورش استخراج شده است؛ جزئیات اطلاعیه ممکن است شامل استثناهایی باشد.",
+            })
             break
 
     public_articles = []
