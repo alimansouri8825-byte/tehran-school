@@ -1,12 +1,17 @@
 {
-  "generatedAt": "2026-12-28T12:39:43.156149+00:00",
-  "lastChecked": "2026-12-28T12:39:43.156149+00:00",
-  "lastSuccessful": "2026-12-28T12:39:43.156149+00:00",
-  "lastCheckedTehran": "2026-12-28T16:09:43.156149+03:30",
+  "generatedAt": "2026-12-28T11:13:00.771357+00:00",
+  "lastChecked": "2026-12-28T11:13:00.771357+00:00",
+  "lastSuccessful": "2026-12-28T11:00:31.801471+00:00",
+  "lastCheckedTehran": "2026-12-28T14:43:00.771357+03:30",
   "sourcesMonitored": 6,
-  "healthLabel": "پایش انجام شد",
-  "healthPercent": 100,
-  "errors": [],
+  "healthLabel": "برخی دریافت‌ها ناموفق بود",
+  "healthPercent": 83,
+  "errors": [
+    {
+      "source": "news_search",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
   "status": {
     "value": "unknown",
     "official": false,
