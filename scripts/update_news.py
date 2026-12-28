@@ -161,6 +161,13 @@ def main():
             # because RSS snippets may be incomplete or refer to another date.
             status["note"] = "اطلاعیه‌ای از دامنه رسمی پیدا شده، اما تاریخ و دامنه دقیق اجرا نیازمند بررسی متن کامل است."
             break
+    # Strip publisher identity and article URLs before publishing the public
+    # JSON feed. They are used only during collection and classification.
+    public_articles = [
+        {k: v for k, v in article.items()
+         if k not in ("sourceName", "sourceUrl", "articleUrl", "domain")}
+        for article in articles[:80]
+    ]
     data = {
         "generatedAt": now.isoformat(), "lastChecked": now.isoformat(),
         "sourcesMonitored": len(QUERIES),
@@ -172,7 +179,7 @@ def main():
             "detail": "تا دریافت داده‌های قابل‌اتکا و چندمنبعی، پیش‌بینی تعطیلی ارائه نمی‌شود."
         },
         "history": [],
-        "articles": articles[:80]
+        "articles": public_articles
     }
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
