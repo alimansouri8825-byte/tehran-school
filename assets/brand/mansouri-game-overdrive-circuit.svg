@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" role="img" aria-labelledby="t d">
+<title id="t">MANSOURI GAME — OVERDRIVE CIRCUIT</title><desc id="d">High-tech esports insignia with a custom MG monogram, precision circuit traces, electric cyan and ultraviolet accents.</desc>
+<defs>
+ <linearGradient id="cy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a4ffff"/><stop offset=".45" stop-color="#00d9f5"/><stop offset="1" stop-color="#1763ff"/></linearGradient>
+ <linearGradient id="pu" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f078ff"/><stop offset="1" stop-color="#6731ff"/></linearGradient>
+ <radialGradient id="bg"><stop stop-color="#18223b"/><stop offset=".7" stop-color="#080b16"/><stop offset="1" stop-color="#05070c"/></radialGradient>
+ <filter id="neon"><feGaussianBlur stdDeviation="11" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="1200" rx="100" fill="url(#bg)"/>
+<path d="M70 300H260L320 240H450M1130 300H940L880 240H750M70 820H260L320 880H450M1130 820H940L880 880H750" fill="none" stroke="#00dff5" stroke-width="5" opacity=".65"/>
+<path d="M110 350H280L340 410M1090 350H920L860 410M110 770H280L340 710M1090 770H920L860 710" fill="none" stroke="#a14dff" stroke-width="5" opacity=".7"/>
+<g fill="#00dff5"><circle cx="260" cy="300" r="9"/><circle cx="940" cy="300" r="9"/><circle cx="260" cy="820" r="9"/><circle cx="940" cy="820" r="9"/></g>
+<path d="M600 105 960 310 960 710 600 915 240 710 240 310Z" fill="#080d19" stroke="url(#cy)" stroke-width="10" filter="url(#neon)"/>
+<path d="M600 145 920 330 920 690 600 875 280 690 280 330Z" fill="none" stroke="#a14dff" stroke-width="4"/>
+<path d="M355 410 500 315 600 405 700 315 845 410 845 700 730 760 730 510 600 630 470 510 470 760 355 700Z" fill="url(#cy)" stroke="#d7ffff" stroke-width="7" stroke-linejoin="bevel"/>
+<path d="M470 510 600 630 730 510 730 760 600 830 470 760Z" fill="#09101c" stroke="url(#pu)" stroke-width="9"/>
+<path d="M515 570 600 650 685 570 660 720 600 760 540 720Z" fill="url(#pu)" stroke="#f4d9ff" stroke-width="5"/>
+<path d="M390 450H480M720 450H810M390 680H470M730 680H810" stroke="#f7ffff" stroke-width="8" opacity=".85"/>
+<!-- circuit nodes -->
+<g fill="#eaffff" filter="url(#neon)"><circle cx="355" cy="410" r="10"/><circle cx="845" cy="410" r="10"/><circle cx="355" cy="700" r="10"/><circle cx="845" cy="700" r="10"/></g>
+<path d="M600 180V260M600 800V880" stroke="#00eaff" stroke-width="8"/>
+<text x="600" y="1030" text-anchor="middle" fill="#f4fbff" font-family="Arial,sans-serif" font-size="88" font-weight="900" letter-spacing="7">MANSOURI</text>
+<text x="600" y="1120" text-anchor="middle" fill="url(#cy)" font-family="Arial,sans-serif" font-size="88" font-weight="900" letter-spacing="24">GAME</text>
+</svg>
