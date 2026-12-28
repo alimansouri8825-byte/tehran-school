@@ -1,7 +1,9 @@
 {
-  "generatedAt": "2026-12-28T10:02:29.621251+00:00",
-  "lastChecked": "2026-12-28T10:02:29.621251+00:00",
-  "sourcesMonitored": 5,
+  "generatedAt": "2026-12-28T10:07:09.633768+00:00",
+  "lastChecked": "2026-12-28T10:07:09.633768+00:00",
+  "lastSuccessful": "2026-12-28T10:07:09.633768+00:00",
+  "lastCheckedTehran": "2026-12-28T13:37:09.633768+03:30",
+  "sourcesMonitored": 6,
   "healthLabel": "پایش انجام شد",
   "healthPercent": 100,
   "errors": [],
