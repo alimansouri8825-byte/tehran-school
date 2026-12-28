@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+<title id="t">Persepolis — Gate of All Nations and Apadana columns</title>
+<desc id="d">A gold and stone-toned emblem inspired by Persepolis, showing the monumental Gate of All Nations portal, winged human-headed bull guardians, and fluted Apadana columns with back-to-back bull capitals.</desc>
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#d6aa61"/><stop offset="1" stop-color="#8b5a2c"/></linearGradient>
+ <linearGradient id="limestone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f2e4c8"/><stop offset=".55" stop-color="#cbb28a"/><stop offset="1" stop-color="#8f7653"/></linearGradient>
+ <linearGradient id="shadowstone" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#987b53"/><stop offset=".5" stop-color="#e6d3ad"/><stop offset="1" stop-color="#8c704d"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<!-- Achaemenid seal -->
+<path d="M256 13 445 80v164c0 119-75 205-189 254C142 449 67 363 67 244V80z" fill="#080d0a" stroke="url(#gold)" stroke-width="11"/>
+<path d="M256 31 426 91v151c0 105-65 183-170 232C151 425 86 347 86 242V91z" fill="none" stroke="#39ff68" stroke-opacity=".42" stroke-width="2.5"/>
+<!-- winged solar rosette, inspired by Achaemenid relief ornament -->
+<g transform="translate(256 70)" fill="none" stroke="#39ff68" stroke-width="3" stroke-linecap="round">
+ <circle r="8" fill="#d9b36f" stroke="#d9b36f"/>
+ <path d="M-12 0C-37-17-62-18-83-8c22 2 42 10 59 23M12 0C37-17 62-18 83-8c-22 2-42 10-59 23"/>
+ <path d="M-66-7l-10-9m28 12-9-13m111 13 9-13m-28 13 10-9M0-15v-16M-6 28l-8 9m20-9 8 9"/>
+</g>
+<!-- architectural roof cornice and rosette frieze -->
+<g stroke="#785c39" stroke-width="2" stroke-linejoin="round">
+ <path d="M113 119 256 99l143 20-8 13H121z" fill="url(#gold)"/>
+ <path d="M122 134h268v11H122z" fill="url(#limestone)"/>
+ <path d="M132 137h248" stroke="#fff0c8" stroke-opacity=".65"/>
+ <g fill="#39ff68" stroke="none">
+  <circle cx="153" cy="139" r="2.5"/><circle cx="179" cy="139" r="2.5"/><circle cx="205" cy="139" r="2.5"/><circle cx="231" cy="139" r="2.5"/><circle cx="257" cy="139" r="2.5"/><circle cx="283" cy="139" r="2.5"/><circle cx="309" cy="139" r="2.5"/><circle cx="335" cy="139" r="2.5"/><circle cx="361" cy="139" r="2.5"/>
+ </g>
+</g>
+<!-- Apadana-inspired columns: bell bases, torus, fluted shafts, double-bull capitals -->
+<g stroke="#765b3b" stroke-width="2.4" stroke-linejoin="round">
+ <!-- left capital: paired back-to-back bull protomes -->
+ <g fill="url(#limestone)">
+  <path d="M89 171q-10-8-4-18l10-8 10 8 11-8 10 8q6 10-4 18l-16 5z"/>
+  <path d="M91 150l-9-12 15 4 7 9m20-1 9-12-15 4-7 9" fill="url(#gold)"/>
+  <path d="M97 170q-9 7-7 18l9 8 11-9 10 9 10-8q2-12-8-18z"/>
+  <path d="M104 180v13m12-13v13" fill="none"/>
+  <path d="M92 195h40v10H92z"/>
+  <path d="M98 205h28v91H98z" fill="url(#shadowstone)"/>
+  <path d="M103 211v78m7-78v78m7-78v78m7-78v78" fill="none" stroke="#8a704c" stroke-width="2"/>
+  <path d="M94 296q-3 10 3 17h30q6-7 3-17z" fill="url(#gold)"/>
+  <path d="M88 313h42v8H88z" fill="url(#limestone)"/>
+ </g>
+ <!-- right capital and shaft -->
+ <g fill="url(#limestone)">
+  <path d="M383 171q10-8 4-18l-10-8-10 8-11-8-10 8q-6 10 4 18l16 5z"/>
+  <path d="M381 150l9-12-15 4-7 9m-20-1-9-12 15 4 7 9" fill="url(#gold)"/>
+  <path d="M377 170q9 7 7 18l-9 8-11-9-10 9-10-8q-2-12 8-18z"/>
+  <path d="M370 180v13m-12-13v13" fill="none"/>
+  <path d="M380 195h-40v10h40z"/>
+  <path d="M374 205h-28v91h28z" fill="url(#shadowstone)"/>
+  <path d="M369 211v78m-7-78v78m-7-78v78m-7-78v78" fill="none" stroke="#8a704c" stroke-width="2"/>
+  <path d="M378 296q3 10-3 17h-30q-6-7-3-17z" fill="url(#gold)"/>
+  <path d="M384 313h-42v8h42z" fill="url(#limestone)"/>
+ </g>
+</g>
+<!-- Gate of All Nations: monumental rectangular portal, deep passage and carved jambs -->
+<g stroke="#765b3b" stroke-width="3" stroke-linejoin="round">
+ <path d="M145 153h222v15H145z" fill="url(#gold)"/>
+ <path d="M151 168h210v157H151z" fill="url(#limestone)"/>
+ <path d="M167 181h178v128H167z" fill="#090e0b" stroke="#a88652" stroke-width="4"/>
+ <path d="M176 190h160v111H176z" fill="none" stroke="#39ff68" stroke-opacity=".25" stroke-width="2"/>
+ <!-- stone jamb mouldings -->
+ <path d="M151 168h14v157h-14zM347 168h14v157h-14z" fill="url(#gold)"/>
+ <path d="M156 177v139m5-139v139m191-139v139m5-139v139" fill="none" stroke="#fff0c8" stroke-opacity=".55" stroke-width="1.5"/>
+ <path d="M138 325h236v12H138z" fill="url(#gold)"/>
+ <!-- lintel ends and rosette panels -->
+ <path d="M145 153h222v5H145z" fill="#fff0bd"/>
+ <path d="M177 173h158v5H177z" fill="#d8b16b"/>
+</g>
+<!-- Winged human-headed bull guardians on the gate jambs: four-legged profile, horned bearded head and feathered wing -->
+<g fill="url(#limestone)" stroke="#765b3b" stroke-width="2.2" stroke-linejoin="round">
+ <!-- left lamassu facing the portal -->
+ <path d="M181 230q-5-8 1-17l8-8 13 1 9 10-1 15-10 9-13-2z"/>
+ <path d="M187 207l-5-12 11 5 5-11 7 12 10-2-6 12z" fill="url(#gold)"/>
+ <path d="M184 227q-8 5-7 14l8 6 8-8m18-13 8 8-4 15-9 5-7-8"/>
+ <path d="M199 246q-13 5-18 19l-4 27 16 8 36-4 12-14-12-25-15-13z"/>
+ <path d="M210 247q14-24 31-18 10 5 9 15l-9 7-8-7-5 10-8-5-5 9z" fill="url(#gold)"/>
+ <path d="M218 238l19-7m-16 14 20-8m-17 15 17-8" fill="none"/>
+ <path d="M185 289l-4 19 9 3 8-20m22-4 1 21 10 2 5-26" />
+ <path d="M178 309h16v6h-18zm42 0h17v6h-17z" fill="url(#gold)"/>
+ <!-- right mirrored guardian -->
+ <path d="M331 230q5-8-1-17l-8-8-13 1-9 10 1 15 10 9 13-2z"/>
+ <path d="M325 207l5-12-11 5-5-11-7 12-10-2 6 12z" fill="url(#gold)"/>
+ <path d="M328 227q8 5 7 14l-8 6-8-8m-18-13-8 8 4 15 9 5 7-8"/>
+ <path d="M313 246q13 5 18 19l4 27-16 8-36-4-12-14 12-25 15-13z"/>
+ <path d="M302 247q-14-24-31-18-10 5-9 15l9 7 8-7 5 10 8-5 5 9z" fill="url(#gold)"/>
+ <path d="M294 238l-19-7m16 14-20-8m17 15-17-8" fill="none"/>
+ <path d="M327 289l4 19-9 3-8-20m-22-4-1 21-10 2-5-26"/>
+ <path d="M334 309h-16v6h18zm-42 0h-17v6h17z" fill="url(#gold)"/>
+</g>
+<!-- stairway / monumental terrace base -->
+<g stroke="#765b3b" stroke-width="2" stroke-linejoin="round">
+ <path d="M126 339h260l-9 10H135z" fill="url(#gold)"/>
+ <path d="M139 349h234l-9 10H148z" fill="url(#limestone)"/>
+ <path d="M152 359h208l-9 10H161z" fill="url(#gold)"/>
+ <path d="M165 369h182l-8 9H173z" fill="url(#limestone)"/>
+ <path d="M178 378h156" stroke="#39ff68" stroke-width="3" stroke-linecap="round"/>
+</g>
+<text x="256" y="418" fill="#f3dba7" font-family="serif" font-size="30" font-weight="bold" text-anchor="middle" letter-spacing="4">PERSEPOLIS</text>
+<text x="256" y="441" fill="#39ff68" font-family="sans-serif" font-size="11" text-anchor="middle" letter-spacing="3">GATE OF ALL NATIONS</text>
+</svg>
