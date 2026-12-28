@@ -128,7 +128,6 @@ def region_ok(text, require_tehran=True):
     return (
         (not require_tehran or "تهران" in normalized)
         and any(term in normalized for term in SCHOOL_TERMS)
-        and any(term in normalized for term in STATUS_TERMS)
         and not is_excluded_region(normalized)
     )
 
@@ -227,7 +226,7 @@ def collect_telegram(articles, seen, errors):
 
 def collect_google_news(articles, seen, errors):
     for query in QUERIES:
-        url = "https://news.google.com/rss/search?q=" + quote(query + " when:14d") + "&hl=fa&gl=IR&ceid=IR:fa"
+        url = "https://news.google.com/rss/search?q=" + quote(query + " when:30d") + "&hl=fa&gl=IR&ceid=IR:fa"
         try:
             root = ET.fromstring(fetch(url))
             for item in root.findall(".//item"):
