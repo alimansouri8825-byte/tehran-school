@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="title desc">
+<title id="title">نشان پرچم ایران با پیکره بالدار پاسارگاد</title>
+<desc id="desc">طرح گرافیکی اختصاصی از پرچم سه‌رنگ ایران با پیکره بالدار الهام‌گرفته از نقش برجسته پاسارگاد در مرکز.</desc>
+<defs>
+ <clipPath id="flag"><rect x="34" y="34" width="732" height="452" rx="26"/></clipPath>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1bd"/><stop offset=".45" stop-color="#d5a64e"/><stop offset="1" stop-color="#80501e"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="5"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<!-- Flag field -->
+<g clip-path="url(#flag)">
+ <rect x="34" y="34" width="732" height="151" fill="#239f40"/>
+ <rect x="34" y="185" width="732" height="150" fill="#fff"/>
+ <rect x="34" y="335" width="732" height="151" fill="#da2638"/>
+ <!-- restrained woven edge motif -->
+ <path d="M48 181h704M48 339h704" stroke="#d7b36d" stroke-opacity=".65" stroke-width="2" stroke-dasharray="5 8"/>
+</g>
+<rect x="34" y="34" width="732" height="452" rx="26" fill="none" stroke="url(#gold)" stroke-width="8"/>
+<rect x="47" y="47" width="706" height="426" rx="17" fill="none" stroke="#fff4d2" stroke-opacity=".55" stroke-width="1.5"/>
+<!-- central medallion -->
+<circle cx="400" cy="260" r="151" fill="#101610" fill-opacity=".92" stroke="url(#gold)" stroke-width="7" filter="url(#shadow)"/>
+<circle cx="400" cy="260" r="137" fill="none" stroke="#f4dfad" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="400" cy="260" r="127" fill="none" stroke="#d7aa5b" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 7"/>
+<!-- Four wings: upper pair sweeping upward, lower pair sweeping down -->
+<g fill="url(#gold)" stroke="#68451f" stroke-width="2.5" stroke-linejoin="round">
+ <!-- upper left wing -->
+ <path d="M377 218Q321 158 235 151Q256 180 294 202Q254 193 219 205Q279 230 351 246Z"/>
+ <path d="M366 217Q318 174 260 164M355 225Q305 201 247 215M345 234Q302 222 270 231" fill="none" stroke="#795226" stroke-width="3"/>
+ <!-- upper right wing -->
+ <path d="M423 218Q479 158 565 151Q544 180 506 202Q546 193 581 205Q521 230 449 246Z"/>
+ <path d="M434 217Q482 174 540 164M445 225Q495 201 553 215M455 234Q498 222 530 231" fill="none" stroke="#795226" stroke-width="3"/>
+ <!-- lower left wing -->
+ <path d="M377 286Q324 328 250 371Q271 338 302 314Q265 325 229 318Q283 278 351 267Z"/>
+ <path d="M365 286Q317 326 267 351M353 278Q310 302 250 305M345 271Q309 282 274 290" fill="none" stroke="#795226" stroke-width="3"/>
+ <!-- lower right wing -->
+ <path d="M423 286Q476 328 550 371Q529 338 498 314Q535 325 571 318Q517 278 449 267Z"/>
+ <path d="M435 286Q483 326 533 351M447 278Q490 302 550 305M455 271Q491 282 526 290" fill="none" stroke="#795226" stroke-width="3"/>
+</g>
+<!-- torso, robe and arms -->
+<g stroke="#68451f" stroke-width="3" stroke-linejoin="round" fill="url(#gold)">
+ <path d="M380 220Q400 207 420 220L433 290Q421 316 400 326Q379 316 367 290Z"/>
+ <path d="M378 230Q357 237 347 257L329 272 338 282 365 269 385 251Z"/>
+ <path d="M422 230Q443 237 453 257L471 272 462 282 435 269 415 251Z"/>
+ <path d="M386 300l-8 47 22 17 22-17-8-47" />
+ <path d="M382 344l-18 17 36 9 36-9-18-17" />
+</g>
+<!-- head and horned crown inspired by the Pasargadae relief -->
+<g stroke="#68451f" stroke-width="3" stroke-linejoin="round">
+ <path d="M382 193Q376 178 384 165Q400 151 416 165Q424 178 418 193L411 211H389Z" fill="url(#gold)"/>
+ <path d="M384 170Q365 157 370 139Q382 147 392 155L400 145 408 155Q418 147 430 139Q435 157 416 170" fill="url(#gold)"/>
+ <path d="M371 143Q357 126 365 112Q380 124 389 145M429 143Q443 126 435 112Q420 124 411 145" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+ <path d="M390 181h5m10 0h5M393 193q7 5 14 0" fill="none" stroke="#67451f" stroke-width="2.5"/>
+</g>
+<!-- fine vertical robe detail -->
+<path d="M400 218v121m-9-112 9 15 9-15m-9 24 9 15-9 15" fill="none" stroke="#775027" stroke-width="2.2"/>
+<!-- small star rosettes -->
+<g fill="url(#gold)" opacity=".95">
+ <path d="M400 91l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+ <path d="M400 393l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+</g>
+</svg>
