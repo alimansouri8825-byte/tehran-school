@@ -390,7 +390,7 @@ def main():
         "reason": "تا ساعت ۱۰ شب منتظر اطلاعیه رسمی درباره وضعیت مدارس تهران هستیم.",
         "forDate": tomorrow.isoformat(),
         "note": "اگر تا ساعت ۲۲:۰۰ اطلاعیه رسمی تعطیلی منتشر نشود، وضعیت به‌صورت پیش‌فرض حضوری نمایش داده می‌شود؛ اطلاعیه رسمی بعدی می‌تواند آن را به غیرحضوری تغییر دهد.",
-        "details": {key: {"value": "unknown", "note": "اطلاعیه صریحی برای این مورد ثبت نشده است."} for key in ("primary", "lower_secondary", "upper_secondary", "exams")},
+        "details": {key: {"value": "unknown", "note": "اطلاعیه صریحی برای این مورد ثبت نشده است."} for key in ("primary", "lower_secondary", "upper_secondary")},
     }
 
     # Same-day official Ministry channel notices take priority over the 10 PM default.
@@ -412,7 +412,6 @@ def main():
             "primary": ("ابتدایی", "دبستان"),
             "lower_secondary": ("متوسطه اول", "راهنمایی"),
             "upper_secondary": ("متوسطه دوم",),
-            "exams": ("امتحان", "آزمون"),
         }
         for group_key, terms in scoped_groups.items():
             for sentence in sentences:
