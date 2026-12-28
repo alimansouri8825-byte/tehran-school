@@ -24,10 +24,11 @@ UA = "Mozilla/5.0 (compatible; TehranSchoolMonitor/2.0; +https://github.com/alim
 TEHRAN = ZoneInfo("Asia/Tehran")
 
 QUERIES = [
-    '"تعطیلی مدارس تهران" OR "غیرحضوری مدارس تهران"',
-    '"مدارس تهران" آموزش OR آموزش‌وپرورش OR کلاس OR دانش‌آموز',
-    '"امتحانات مدارس تهران" OR "حضوری مدارس تهران"',
-    '"مدارس تهران" آلودگی هوا OR برف OR سرما OR آنفلوانزا',
+    'مدارس تهران',
+    'تعطیلی مدارس تهران OR غیرحضوری مدارس تهران OR مجازی مدارس تهران',
+    'آموزش و پرورش تهران مدارس دانش آموزان معلمان',
+    'امتحانات مدارس تهران OR حضوری مدارس تهران',
+    'مدارس تهران آلودگی هوا برف سرما آنفلوانزا',
 ]
 DIRECT_FEEDS = [
     "https://www.isna.ir/rss",
@@ -35,6 +36,9 @@ DIRECT_FEEDS = [
     "https://www.khabaronline.ir/rss",
     "https://www.yjc.ir/fa/rss/allnews",
     "https://www.hamshahrionline.ir/rss",
+    "https://www.tabnak.ir/fa/rss/allnews",
+    "https://www.asriran.com/fa/rss/allnews",
+    "https://www.irna.ir/rss/tp/32",
 ]
 
 OFFICIAL_DOMAINS = ("tehran.medu.gov.ir", "medu.gov.ir", "gov.ir", "ostan-th.ir")
@@ -278,6 +282,8 @@ def collect_direct_feeds(articles, seen, errors):
                     continue
                 seen.add(key)
                 published = parse_date(item.findtext("pubDate"))
+                if published and published < datetime.now(timezone.utc) - timedelta(days=30):
+                    continue
                 domain = urlparse(feed_url).netloc.lower()
                 publisher = domain.removeprefix("www.")
                 official = any(domain.endswith(d) for d in OFFICIAL_DOMAINS)
@@ -286,7 +292,7 @@ def collect_direct_feeds(articles, seen, errors):
                     "title": title,
                     "summary": summary[:420],
                     "published": iso(published),
-                    "image": "",
+                    "image": extract_image(item),
                     "kind": "official" if official else "media",
                     "regionLabel": "شهر تهران",
                     "sourceName": publisher,
