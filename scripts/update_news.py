@@ -362,6 +362,101 @@ def collect_google_news(articles, seen, errors):
             errors.append({"source": "news_search", "error": str(exc)[:160]})
         time.sleep(0.4)
 
+
+def collect_prediction():
+    """Estimate tomorrow's closure likelihood from fresh Tehran air and weather data."""
+    factors = []
+    score = 0
+    sources = []
+    try:
+        air_url = "https://alimansouri8825-byte.github.io/tehran-air/data/air-quality.json"
+        air = json.loads(fetch(air_url, timeout=10))
+        fetched_at = parse_date(air.get("fetchedAt"))
+        age = (datetime.now(timezone.utc) - fetched_at).total_seconds() if fetched_at else None
+        aqi = float((air.get("data") or {}).get("current", {}).get("us_aqi"))
+        if air.get("status") != "ok" or age is None or age < -300 or age > 5400:
+            raise ValueError("stale air data")
+        sources.append("TEHRAN AIR")
+        if aqi >= 200:
+            score += 3
+            factors.append(f"آلودگی بسیار زیاد: US AQI={aqi:.0f}")
+        elif aqi >= 150:
+            score += 2
+            factors.append(f"آلودگی ناسالم: US AQI={aqi:.0f}")
+        elif aqi >= 101:
+            score += 1
+            factors.append(f"آلودگی برای گروه‌های حساس: US AQI={aqi:.0f}")
+        else:
+            factors.append(f"آلودگی در محدوده پایین‌تر: US AQI={aqi:.0f}")
+    except Exception:
+        factors.append("داده تازه آلودگی هوا دریافت نشد.")
+
+    try:
+        url = ("https://api.open-meteo.com/v1/forecast?latitude=35.70&longitude=51.40"
+               "&daily=temperature_2m_min,temperature_2m_max,apparent_temperature_min,"
+               "precipitation_probability_max,snowfall_sum,weather_code,wind_speed_10m_max"
+               "&timezone=Asia%2FTehran&forecast_days=3")
+        weather = json.loads(fetch(url, timeout=12))
+        daily = weather.get("daily") or {}
+        target = (datetime.now(TEHRAN).date() + timedelta(days=1)).isoformat()
+        i = (daily.get("time") or []).index(target)
+        tmin = float(daily["temperature_2m_min"][i])
+        tmax = float(daily["temperature_2m_max"][i])
+        feels = float(daily["apparent_temperature_min"][i])
+        snow = float(daily["snowfall_sum"][i] or 0)
+        rain = float(daily["precipitation_probability_max"][i] or 0)
+        code = int(daily["weather_code"][i])
+        wind = float(daily["wind_speed_10m_max"][i] or 0)
+        sources.append("Open-Meteo")
+        factors.append(f"دمای فردا: کمینه {tmin:.0f}°، بیشینه {tmax:.0f}°، دمای احساسی کمینه {feels:.0f}°")
+        if feels <= -5:
+            score += 3
+            factors.append("برودت بسیار شدید و دمای احساسی زیر ۵- درجه")
+        elif feels <= -1:
+            score += 2
+            factors.append("دمای احساسی زیر صفر؛ سرمای قابل توجه")
+        elif tmin <= 3:
+            score += 1
+            factors.append("هوای سرد با کمینه ۳ درجه یا کمتر")
+        else:
+            factors.append("سرمای شدید در کمینه دما دیده نمی‌شود")
+        if snow >= 1:
+            score += 3
+            factors.append(f"بارش برف قابل توجه: {snow:.1f} سانتی‌متر")
+        elif snow > 0:
+            score += 2
+            factors.append(f"احتمال برف خفیف: {snow:.1f} سانتی‌متر")
+        elif code in (56, 57, 66, 67, 71, 73, 75, 77, 85, 86):
+            score += 2
+            factors.append("کد هواشناسی نشان‌دهنده برف یا یخ‌زدگی است")
+        else:
+            factors.append(f"احتمال بیشینه بارش: {rain:.0f}٪؛ برف قابل توجه پیش‌بینی نشده")
+        if wind >= 45:
+            score += 1
+            factors.append(f"باد شدید با سرعت تا {wind:.0f} کیلومتر بر ساعت")
+    except Exception:
+        factors.append("پیش‌بینی تازه هواشناسی فردا دریافت نشد.")
+
+    if not sources:
+        label = "شواهد کافی نیست"
+        detail = "هیچ‌یک از منابع اصلی داده تازه نداشتند."
+    elif score >= 6:
+        label = "احتمال تعطیلی: زیاد"
+        detail = "چند عامل جوی یا آلودگی هم‌زمان و شدید دیده شده؛ احتمال بالاتر از حالت عادی است، اما قطعی نیست."
+    elif score >= 3:
+        label = "احتمال تعطیلی: متوسط"
+        detail = "برخی عوامل مؤثر وجود دارند؛ تصمیم نهایی فقط با اطلاعیه رسمی مشخص می‌شود."
+    else:
+        label = "احتمال تعطیلی: کم"
+        detail = "فعلاً نشانه پرقدرتی از شرایط جوی یا آلودگی برای تعطیلی دیده نمی‌شود؛ این تضمین حضوری بودن نیست."
+    if len(sources) == 1:
+        detail += " فقط یکی از دو منبع اصلی داده تازه داشت."
+    return {"label": label, "detail": detail, "score": score,
+            "forDate": (datetime.now(TEHRAN).date() + timedelta(days=1)).isoformat(),
+            "sources": sources, "factors": factors,
+            "method": "برآورد غیررسمی بر پایه US AQI، دمای کمینه و احساسی، برف، یخ‌زدگی و باد."}
+
+
 def main():
     now = datetime.now(timezone.utc)
     articles, errors, seen = [], [], set()
@@ -500,10 +595,7 @@ def main():
         "healthPercent": round(100 * success_checks / total_checks),
         "errors": errors,
         "status": status,
-        "prediction": {
-            "label": "شواهد کافی نیست",
-            "detail": "تا دریافت داده‌های قابل‌اتکا و چندمنبعی، پیش‌بینی تعطیلی ارائه نمی‌شود.",
-        },
+        "prediction": collect_prediction(),
         "history": [],
         "articles": public_articles,
     }
