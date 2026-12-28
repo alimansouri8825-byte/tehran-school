@@ -37,6 +37,14 @@ QUERIES = [
     'site:tehran.medu.gov.ir مدارس',
     '(site:irna.ir OR site:isna.ir OR site:mehrnews.com OR site:tasnimnews.com OR site:farsnews.ir OR site:iribnews.ir) تهران مدارس',
 ]
+DIRECT_FEEDS = [
+    "https://www.isna.ir/rss",
+    "https://www.mehrnews.com/rss",
+    "https://www.khabaronline.ir/rss",
+    "https://www.yjc.ir/fa/rss/allnews",
+    "https://www.hamshahrionline.ir/rss",
+]
+
 OFFICIAL_DOMAINS = ("tehran.medu.gov.ir", "medu.gov.ir", "gov.ir", "ostan-th.ir")
 OFFICIAL_TELEGRAM = "irimedu"
 EXCLUDE = (
@@ -227,6 +235,43 @@ def collect_telegram(articles, seen, errors):
     except Exception as exc:
         errors.append({"source": "official_public_feed", "error": str(exc)[:160]})
 
+def collect_direct_feeds(articles, seen, errors):
+    """Read established Iranian news RSS feeds as a fallback to search RSS."""
+    for feed_url in DIRECT_FEEDS:
+        try:
+            root = ET.fromstring(fetch(feed_url, timeout=8))
+            for item in root.findall(".//item"):
+                title = clean(item.findtext("title"))
+                summary = clean(item.findtext("description"))
+                link = (item.findtext("link") or "").strip()
+                combined = title + " " + summary
+                if not title or not link or not region_ok(combined, require_tehran=True, region_text=title):
+                    continue
+                key = article_id(title)
+                if key in seen:
+                    continue
+                seen.add(key)
+                published = parse_date(item.findtext("pubDate"))
+                domain = urlparse(feed_url).netloc.lower()
+                publisher = domain.removeprefix("www.")
+                official = any(domain.endswith(d) for d in OFFICIAL_DOMAINS)
+                articles.append({
+                    "id": key,
+                    "title": title,
+                    "summary": summary[:420],
+                    "published": iso(published),
+                    "image": "",
+                    "kind": "official" if official else "media",
+                    "regionLabel": "شهر تهران",
+                    "sourceName": publisher,
+                    "sourceUrl": feed_url,
+                    "articleUrl": link,
+                    "domain": domain,
+                    "reasonCandidate": reason_for(combined),
+                })
+        except Exception as exc:
+            errors.append({"source": urlparse(feed_url).netloc or "direct_rss", "error": str(exc)[:160]})
+
 def collect_google_news(articles, seen, errors):
     for query in QUERIES:
         url = "https://news.google.com/rss/search?q=" + quote(query + " when:30d") + "&hl=fa&gl=IR&ceid=IR:fa"
@@ -296,6 +341,8 @@ def main():
 
     # Direct public feed from the Ministry's public information channel.
     collect_telegram(articles, seen, errors)
+    # Direct publisher feeds provide a fallback if search RSS is sparse.
+    collect_direct_feeds(articles, seen, errors)
     # Multiple independent searches broaden media coverage; rate limits are retried.
     collect_google_news(articles, seen, errors)
 
@@ -331,7 +378,7 @@ def main():
             public_article.pop("firstPartyName", None)
             public_article.pop("firstPartyUrl", None)
         public_articles.append(public_article)
-    total_checks = len(QUERIES) + 1
+    total_checks = len(QUERIES) + len(DIRECT_FEEDS) + 1
     success_checks = total_checks - len(errors)
     local_now = now.astimezone(TEHRAN)
     last_successful = iso(now) if not errors else previous.get("lastSuccessful")
