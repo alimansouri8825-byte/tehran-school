@@ -9,7 +9,7 @@ import json
 import random
 import re
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from html import unescape
 from html.parser import HTMLParser
@@ -381,15 +381,18 @@ def main():
 
     articles.sort(key=lambda item: item.get("published") or "", reverse=True)
 
+    local_now = now.astimezone(TEHRAN)
+    local_today = local_now.date()
+    tomorrow = local_today + timedelta(days=1)
     status = {
         "value": "unknown",
         "official": False,
-        "reason": "وضعیت حضوری یا غیرحضوری هنوز در اطلاعیه رسمیِ قابل‌تأیید اعلام نشده است.",
-        "forDate": None,
-        "note": "فقط اطلاعیه رسمیِ همان روز و صریح درباره مدارس شهر تهران می‌تواند وضعیت را تغییر دهد؛ گزارش رسانه‌ای به‌تنهایی کافی نیست.",
+        "reason": "تا ساعت ۱۰ شب منتظر اطلاعیه رسمی درباره وضعیت مدارس تهران هستیم.",
+        "forDate": tomorrow.isoformat(),
+        "note": "اگر تا ساعت ۲۲:۰۰ اطلاعیه رسمی تعطیلی منتشر نشود، وضعیت به‌صورت پیش‌فرض حضوری نمایش داده می‌شود؛ اطلاعیه رسمی بعدی می‌تواند آن را به غیرحضوری تغییر دهد.",
     }
-    # Only a same-day, explicit mode notice from the public Ministry channel can set status.
-    local_today = now.astimezone(TEHRAN).date()
+
+    # Same-day official Ministry channel notices take priority over the 10 PM default.
     official_candidates = [
         a for a in articles
         if a.get("kind") == "official"
@@ -403,24 +406,43 @@ def main():
         normalized = notice_text.replace("ي", "ی").replace("ك", "ک")
         if "تهران" not in normalized or not any(term in normalized for term in SCHOOL_TERMS):
             continue
-        negative_mode = any(term in normalized for term in ("غیرحضوری", "غیر حضوری", "مجازی", "آنلاین"))
+
+        says_not_closed = any(term in normalized for term in ("تعطیل نیست", "تعطیلی منتفی", "تعطیل نخواهد بود"))
+        negative_mode = (
+            any(term in normalized for term in ("غیرحضوری", "غیر حضوری", "مجازی", "آنلاین"))
+            or ("تعطیل" in normalized and not says_not_closed)
+        )
         positive_mode = "حضوری" in normalized and not negative_mode
+
         if negative_mode:
             status.update({
-                "value": "online", "official": True,
-                "reason": "در اطلاعیه رسمی امروز، آموزش مدارس تهران غیرحضوری اعلام شده است.",
-                "forDate": now.astimezone(TEHRAN).strftime("%Y-%m-%d"),
-                "note": "این وضعیت از پیام امروز کانال عمومی وزارت آموزش‌وپرورش استخراج شده است؛ متن اطلاعیه را برای جزئیات پایه‌ها و محدوده بررسی کنید.",
+                "value": "online",
+                "official": True,
+                "reason": "اطلاعیه رسمی، مدارس تهران را غیرحضوری یا تعطیل اعلام کرده است.",
+                "forDate": tomorrow.isoformat(),
+                "note": "وضعیت بر اساس اطلاعیه رسمی کانال عمومی وزارت آموزش‌وپرورش تغییر کرده است. جزئیات پایه‌ها و محدوده را در متن اطلاعیه بررسی کنید.",
             })
             break
         if positive_mode:
             status.update({
-                "value": "in_person", "official": True,
-                "reason": "در اطلاعیه رسمی امروز، برگزاری حضوری مدارس تهران اعلام شده است.",
-                "forDate": now.astimezone(TEHRAN).strftime("%Y-%m-%d"),
-                "note": "این وضعیت از پیام امروز کانال عمومی وزارت آموزش‌وپرورش استخراج شده است؛ جزئیات اطلاعیه ممکن است شامل استثناهایی باشد.",
+                "value": "in_person",
+                "official": True,
+                "reason": "اطلاعیه رسمی، برگزاری حضوری مدارس تهران را اعلام کرده است.",
+                "forDate": tomorrow.isoformat(),
+                "note": "وضعیت بر اساس اطلاعیه رسمی کانال عمومی وزارت آموزش‌وپرورش ثبت شده است.",
             })
             break
+
+    # At 22:00 Tehran time, if no explicit official closure notice was found,
+    # show the next day's default as in-person. A later workflow run can override it.
+    if status["value"] == "unknown" and (local_now.hour, local_now.minute) >= (22, 0):
+        status.update({
+            "value": "in_person",
+            "official": False,
+            "reason": "تا ساعت ۱۰ شب اطلاعیه رسمی تعطیلی برای مدارس تهران دریافت نشد؛ وضعیت پیش‌فرض حضوری است.",
+            "forDate": tomorrow.isoformat(),
+            "note": "این وضعیت پیش‌فرض است، نه اطلاعیه رسمی. اگر اطلاعیه رسمی تعطیلی یا غیرحضوری بعداً منتشر شود، با اجرای پایش به «غیرحضوری» تغییر می‌کند.",
+        })
 
     public_articles = []
     for article in articles[:80]:
