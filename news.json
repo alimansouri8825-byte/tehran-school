@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-28T13:15:43.009954+00:00",
-  "lastChecked": "2026-12-28T13:15:43.009954+00:00",
+  "generatedAt": "2026-12-28T13:20:54.985562+00:00",
+  "lastChecked": "2026-12-28T13:20:54.985562+00:00",
   "lastSuccessful": "2026-12-28T13:14:46.702455+00:00",
-  "lastCheckedTehran": "2026-12-28T16:45:43.009954+03:30",
+  "lastCheckedTehran": "2026-12-28T16:50:54.985562+03:30",
   "sourcesMonitored": 18,
   "healthLabel": "برخی دریافت‌ها ناموفق بود",
   "healthPercent": 89,
   "errors": [
     {
-      "source": "www.yjc.ir",
-      "error": "<urlopen error timed out>"
+      "source": "news_search",
+      "error": "HTTP Error 429: Too Many Requests"
     },
     {
       "source": "news_search",
