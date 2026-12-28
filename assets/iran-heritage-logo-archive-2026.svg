@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">IRAN HERITAGE — Persepolis and Cyrus</title>
+<desc id="desc">A heraldic emblem featuring Persepolis' Gate of All Nations with winged human-headed bull guardians and Apadana columns, with the distinctive stepped Tomb of Cyrus in the foreground.</desc>
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1bd"/><stop offset=".48" stop-color="#d9aa55"/><stop offset="1" stop-color="#8b5a25"/></linearGradient>
+ <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0dfbd"/><stop offset="1" stop-color="#a08052"/></linearGradient>
+ <filter id="softglow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<!-- royal seal -->
+<path d="M256 16 441 83v153c0 121-73 211-185 260C144 447 71 357 71 236V83z" fill="#080d0a" stroke="url(#gold)" stroke-width="12"/>
+<path d="M256 37 419 96v139c0 106-64 187-163 236-99-49-163-130-163-236V96z" fill="none" stroke="#39ff68" stroke-opacity=".42" stroke-width="3"/>
+
+<!-- distant Apadana columns, fluted shafts and paired animal capitals -->
+<g fill="url(#stone)" stroke="#795b34" stroke-width="2.5" stroke-linejoin="round">
+ <path d="M105 147h25v120h-25zM382 147h25v120h-25z"/>
+ <path d="M111 153v108m7-108v108m7-108v108M388 153v108m7-108v108m7-108v108" fill="none" stroke="#8f7045" stroke-width="2"/>
+ <path d="M99 143h37v8H99zM376 143h37v8h-37z"/>
+ <!-- twin-bull capitals, reduced to clear silhouette -->
+ <path d="M98 140q-5-8 2-14l8-5 7 8 7-8 8 5q7 6 2 14l-7 5h-20zM375 140q-5-8 2-14l8-5 7 8 7-8 8 5q7 6 2 14l-7 5h-20z"/>
+ <path d="M108 124l-7-9 12 3 4 7m13-1 7-9-12 3-4 7M385 124l-7-9 12 3 4 7m13-1 7-9-12 3-4 7" fill="none"/>
+ <path d="M101 267h33v9h-33zM378 267h33v9h-33z"/>
+</g>
+
+<!-- Gate of All Nations: monumental rectangular portal and lintel -->
+<g stroke="#795b34" stroke-width="3" stroke-linejoin="round">
+ <path d="M145 111h222v18H145z" fill="url(#gold)"/>
+ <path d="M153 129h24v145h-24zM335 129h24v145h-24z" fill="url(#stone)"/>
+ <path d="M161 139v124m8-124v124M343 139v124m8-124v124" fill="none" stroke="#b28b54" stroke-width="2"/>
+ <path d="M177 137h158v128H177z" fill="#090d0a" stroke="#cda55d" stroke-width="4"/>
+ <path d="M187 147h138v108H187z" fill="none" stroke="#39ff68" stroke-opacity=".35" stroke-width="2"/>
+ <path d="M139 105h234v9H139zM146 274h220v9H146z" fill="url(#gold)"/>
+</g>
+
+<!-- Winged human-headed bull guardians (lamassu), facing inward toward the gate -->
+<g fill="url(#stone)" stroke="#795b34" stroke-width="2.3" stroke-linejoin="round">
+ <!-- left guardian: bearded head, horned crown, wing, bull body -->
+ <path d="M184 189q-8-12-2-24l8-10 15-2 12 9 2 17-8 13-13 5z"/>
+ <path d="M187 157l-4-12 10 5 5-10 7 11 11-2-5 12z"/>
+ <path d="M185 178q-10 5-9 16l8 5 7-8M207 177l7 7-3 15-8 5-7-7" />
+ <path d="M193 194q-9 10-10 26l-4 22 17 10 31-4 8-14-10-25-15-16z"/>
+ <!-- feathered wing -->
+ <path d="M210 190q15-24 34-17 8 4 8 14l-9 7-7-6-4 10-8-5-5 9z"/>
+ <path d="M222 182l18-5m-15 12 20-7m-17 14 17-7" fill="none"/>
+ <!-- legs and hoofs -->
+ <path d="M190 238l-2 20 9 3 7-22m20-5 4 22 10 1 1-27" />
+ <path d="M185 258h16v6h-18zM225 257h16v6h-16z" fill="url(#gold)"/>
+ <!-- right guardian mirrored -->
+ <path d="M328 189q8-12 2-24l-8-10-15-2-12 9-2 17 8 13 13 5z"/>
+ <path d="M325 157l4-12-10 5-5-10-7 11-11-2 5 12z"/>
+ <path d="M327 178q10 5 9 16l-8 5-7-8M305 177l-7 7 3 15 8 5 7-7"/>
+ <path d="M319 194q9 10 10 26l4 22-17 10-31-4-8-14 10-25 15-16z"/>
+ <path d="M302 190q-15-24-34-17-8 4-8 14l9 7 7-6 4 10 8-5 5 9z"/>
+ <path d="M290 182l-18-5m15 12-20-7m17 14-17-7" fill="none"/>
+ <path d="M322 238l2 20-9 3-7-22m-20-5-4 22-10 1-1-27"/>
+ <path d="M327 258h-16v6h18zM287 257h-16v6h16z" fill="url(#gold)"/>
+</g>
+<!-- Cyrus the Great's tomb: six broad receding stone courses, chamber and pitched roof -->
+<g stroke="#765a35" stroke-width="2.5" stroke-linejoin="round" filter="url(#softglow)">
+ <path d="M163 369h186l-13 13H176z" fill="url(#gold)"/>
+ <path d="M174 354h164l-11 15H185z" fill="url(#stone)"/>
+ <path d="M185 340h142l-10 14H195z" fill="url(#gold)"/>
+ <path d="M196 327h120l-9 13H205z" fill="url(#stone)"/>
+ <path d="M207 315h98l-8 12H215z" fill="url(#gold)"/>
+ <path d="M218 304h76l-7 11H225z" fill="url(#stone)"/>
+ <path d="M222 263h68v41h-68z" fill="url(#stone)"/>
+ <path d="M216 263l40-23 40 23z" fill="url(#gold)"/>
+ <path d="M239 274h34v30h-34z" fill="#090d0a" stroke="#b18a51" stroke-width="2.5"/>
+ <path d="M246 280h20v24h-20z" fill="#020403"/>
+ <path d="M225 269h62" stroke="#fff0bd" stroke-opacity=".45" stroke-width="2"/>
+</g>
+
+<!-- understated Iranian sun / royal rosette -->
+<g fill="none" stroke="#39ff68" stroke-width="3.5" stroke-linecap="round" opacity=".92">
+ <path d="M256 62v24m-12-12h24m-20-9 16 18m0-18-16 18"/>
+ <path d="M190 91q-17-12-33-4 15 2 24 12M322 91q17-12 33-4-15 2-24 12"/>
+</g>
+<path d="M163 395h186" stroke="#39ff68" stroke-width="4" stroke-linecap="round"/>
+<text x="256" y="431" fill="#f3d99d" font-family="serif" font-size="29" font-weight="bold" text-anchor="middle" letter-spacing="4">IRAN</text>
+<text x="256" y="453" fill="#39ff68" font-family="sans-serif" font-size="12" text-anchor="middle" letter-spacing="3">HERITAGE</text>
+</svg>
