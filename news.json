@@ -1,12 +1,21 @@
 {
-  "generatedAt": "2026-12-28T13:14:46.702455+00:00",
-  "lastChecked": "2026-12-28T13:14:46.702455+00:00",
+  "generatedAt": "2026-12-28T13:15:43.009954+00:00",
+  "lastChecked": "2026-12-28T13:15:43.009954+00:00",
   "lastSuccessful": "2026-12-28T13:14:46.702455+00:00",
-  "lastCheckedTehran": "2026-12-28T16:44:46.702455+03:30",
-  "sourcesMonitored": 13,
-  "healthLabel": "پایش انجام شد",
-  "healthPercent": 100,
-  "errors": [],
+  "lastCheckedTehran": "2026-12-28T16:45:43.009954+03:30",
+  "sourcesMonitored": 18,
+  "healthLabel": "برخی دریافت‌ها ناموفق بود",
+  "healthPercent": 89,
+  "errors": [
+    {
+      "source": "www.yjc.ir",
+      "error": "<urlopen error timed out>"
+    },
+    {
+      "source": "news_search",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
   "status": {
     "value": "unknown",
     "official": false,
@@ -20,6 +29,16 @@
   },
   "history": [],
   "articles": [
+    {
+      "id": "80a5435020d2bcc9ba9959dfad6ff28031f46fdd",
+      "title": "الگوی مکان یابی مدارس تهران تدوین می شود",
+      "summary": "معاون شهرسازی و معماری شهردار تهران در جلسه بررسی آثار برگزیده مسابقه طراحی مفهومی «مدرسه شهر» با اشاره به پیشنهاد استفاده از ظرفیت املاک شهرداری برای توسعه فضاهای آموزشی گفت: الگوی نوین طراحی و مکان یابی مدارس تهران تدوین می شود.",
+      "published": "2026-12-28T12:34:56+00:00",
+      "image": "",
+      "kind": "media",
+      "regionLabel": "شهر تهران",
+      "reasonCandidate": "دلیل هنوز به‌صورت رسمی اعلام نشده است."
+    },
     {
       "id": "ec937fc9c729fbb4c6fc34f2347c6ad6e6908b18",
       "title": "fars | تعطیلی مدارس ابتدایی تهران را برای کنترل شیوع آنفلوآنزا پیگیری شود - خبرگزاری فارس",
