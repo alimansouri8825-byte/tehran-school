@@ -16,23 +16,17 @@ UA = "Mozilla/5.0 (compatible; TehranSchoolMonitor/1.0)"
 QUERIES = [
     '"تعطیلی مدارس" تهران',
     '"غیرحضوری" مدارس تهران',
-    '"مدارس تهران" "حضوری"',
-    '"آموزش و پرورش شهر تهران" تعطیلی',
-    'site:tehran.medu.gov.ir مدارس تهران',
-    'site:medu.gov.ir تهران مدارس تعطیلی',
-    'site:irna.ir تهران تعطیلی مدارس',
-    'site:isna.ir تهران تعطیلی مدارس',
-    'site:mehrnews.com تهران تعطیلی مدارس',
-    'site:tasnimnews.com تهران تعطیلی مدارس',
-    'site:farsnews.ir تهران تعطیلی مدارس',
-    'site:iribnews.ir تهران تعطیلی مدارس',
+    '"مدارس تهران" (تعطیل OR مجازی OR حضوری)',
+    'site:tehran.medu.gov.ir (تعطیلی OR غیرحضوری OR مجازی) مدارس',
+    '(site:irna.ir OR site:isna.ir OR site:mehrnews.com OR site:tasnimnews.com OR site:farsnews.ir OR site:iribnews.ir) تهران مدارس تعطیلی',
 ]
 OFFICIAL_DOMAINS = ("tehran.medu.gov.ir", "medu.gov.ir", "gov.ir", "ostan-th.ir")
 EXCLUDE = ("کرج", "البرز", "پردیس", "دماوند", "فیروزکوه", "ورامین", "قرچک",
            "پاکدشت", "شهریار", "قدس", "ملارد", "رباط کریم", "اسلامشهر",
            "بهارستان", "ری", "شمیرانات", "رودهن", "بومهن", "لواسان")
 TEHRAN_TERMS = ("تهران", "شهر تهران", "تهرانی", "پایتخت")
-TERMS = ("مدرسه", "مدارس", "آموزش و پرورش", "تعطیلی", "غیرحضوری", "حضوری", "مجازی")
+TERMS = ("مدرسه", "مدارس", "کلاس")
+STATUS_TERMS = ("تعطیل", "غیرحضوری", "غیر حضوری", "مجازی", "حضوری", "تعلیق")
 REASONS = [
     (("آلودگی هوا", "آلودگی"), "آلودگی هوا"),
     (("برف", "یخبندان", "سرما", "بارش"), "شرایط جوی، برف یا سرمای شدید"),
@@ -45,8 +39,15 @@ def clean(s):
     return re.sub(r"\s+", " ", s).strip()
 def fetch(url):
     req = Request(url, headers={"User-Agent": UA})
-    with urlopen(req, timeout=18) as res:
-        return res.read()
+    for attempt in range(3):
+        try:
+            with urlopen(req, timeout=18) as res:
+                return res.read()
+        except Exception as exc:
+            if getattr(exc, "code", None) == 429 and attempt < 2:
+                time.sleep(4 * (attempt + 1))
+                continue
+            raise
 def local_date(dt):
     return dt.astimezone(timezone.utc).isoformat() if dt else None
 def parse_date(s):
@@ -84,7 +85,9 @@ def extract_image(url):
 def region_ok(text):
     t = text.replace("ي","ی").replace("ك","ک")
     if any(x in t for x in EXCLUDE): return False
-    return any(x in t for x in TEHRAN_TERMS) and any(x in t for x in TERMS)
+    return (any(x in t for x in TEHRAN_TERMS)
+            and any(x in t for x in TERMS)
+            and any(x in t for x in STATUS_TERMS))
 def kind_for(domain, title, summary):
     if any(domain.endswith(d) for d in OFFICIAL_DOMAINS):
         return "official"
@@ -138,7 +141,7 @@ def main():
                 })
         except Exception as exc:
             errors.append({"query": query, "error": str(exc)[:180]})
-        time.sleep(0.15)
+        time.sleep(0.8)
     articles.sort(key=lambda x: x.get("published") or "", reverse=True)
     # Fetch preview images for a small recent batch only.
     for article in articles[:18]:
