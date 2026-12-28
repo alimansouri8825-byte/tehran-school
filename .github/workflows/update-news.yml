@@ -1,5 +1,9 @@
 name: Update Tehran school news
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "news.json"
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
