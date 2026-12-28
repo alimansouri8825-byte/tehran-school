@@ -407,7 +407,7 @@ def main():
         normalized = notice_text.replace("ي", "ی").replace("ك", "ک")
         # Record level/exam status only when the same sentence explicitly names
         # that group and clearly states an in-person or remote/cancelled outcome.
-        sentences = re.split(r"[؛.!؟\\n]+", normalized)
+        sentences = re.split(r"[؛.!؟\n]+", normalized)
         scoped_groups = {
             "primary": ("ابتدایی", "دبستان"),
             "lower_secondary": ("متوسطه اول", "راهنمایی"),
@@ -418,7 +418,7 @@ def main():
             for sentence in sentences:
                 if not any(term in sentence for term in terms):
                     continue
-                remote = any(term in sentence for term in ("غیرحضوری", "غیر حضوری", "مجازی", "آنلاین", "لغو امتحان", "امتحانات لغو"))
+                remote = any(term in sentence for term in ("غیرحضوری", "غیر حضوری", "مجازی", "آنلاین", "لغو امتحان", "امتحانات لغو", "امتحان لغو")) or (bool(re.search(r"(?:تعطیل است|تعطیل هستند|تعطیل شد|تعطیل خواهند بود|تعطیل اعلام شد)", sentence)) and not any(term in sentence for term in ("تعطیل نیست", "تعطیلی منتفی", "تعطیل نخواهد بود")))
                 onsite = any(term in sentence for term in ("حضوری", "برگزار می‌شود", "برگزار خواهد شد")) and not remote
                 if remote or onsite:
                     status["details"][group_key] = {
