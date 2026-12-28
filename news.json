@@ -1,45 +1,21 @@
 {
-  "generatedAt": "2026-12-28T10:01:57.592496+00:00",
-  "lastChecked": "2026-12-28T10:01:57.592496+00:00",
-  "sourcesMonitored": 12,
-  "healthLabel": "برخی دریافت‌ها ناموفق بود",
-  "healthPercent": 75,
-  "errors": [
-    {
-      "query": "\"مدارس تهران\" \"حضوری\"",
-      "error": "HTTP Error 429: Too Many Requests"
-    },
-    {
-      "query": "site:mehrnews.com تهران تعطیلی مدارس",
-      "error": "HTTP Error 429: Too Many Requests"
-    },
-    {
-      "query": "site:tasnimnews.com تهران تعطیلی مدارس",
-      "error": "HTTP Error 429: Too Many Requests"
-    }
-  ],
+  "generatedAt": null,
+  "lastChecked": null,
+  "sourcesMonitored": 5,
+  "healthLabel": "در انتظار اجرای پایش به‌روزشده",
+  "healthPercent": 0,
+  "errors": [],
   "status": {
     "value": "unknown",
     "official": false,
     "reason": "دلیل رسمی هنوز اعلام نشده است.",
     "forDate": null,
-    "note": "گزارش رسانه‌ای به‌تنهایی وضعیت قطعی مدارس را مشخص نمی‌کند."
+    "note": "خبر رسانه‌ای به‌تنهایی وضعیت قطعی مدارس را مشخص نمی‌کند."
   },
   "prediction": {
     "label": "شواهد کافی نیست",
     "detail": "تا دریافت داده‌های قابل‌اتکا و چندمنبعی، پیش‌بینی تعطیلی ارائه نمی‌شود."
   },
   "history": [],
-  "articles": [
-    {
-      "id": "3f913e7b15f17bacfe04bfed2049021354f4ad08",
-      "title": "شهر تهران - وزارت آموزش و پرورش",
-      "summary": "شهر تهران وزارت آموزش و پرورش",
-      "published": "2026-12-28T07:32:48+00:00",
-      "image": "",
-      "kind": "official",
-      "regionLabel": "شهر تهران",
-      "reasonCandidate": "دلیل هنوز به‌صورت رسمی اعلام نشده است."
-    }
-  ]
+  "articles": []
 }
