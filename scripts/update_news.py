@@ -66,7 +66,7 @@ def fetch(url, timeout=18):
         except (HTTPError, URLError, TimeoutError, OSError) as exc:
             last_error = exc
             code = getattr(exc, "code", None)
-            retryable = code == 429 or (code is not None and 500 <= code < 600) or isinstance(exc, (URLError, TimeoutError, TimeoutError))
+            retryable = code == 429 or (code is not None and 500 <= code < 600) or isinstance(exc, (URLError, TimeoutError, OSError))
             if attempt == 2 or not retryable:
                 break
             time.sleep((3, 7)[attempt] + random.random())
@@ -126,12 +126,16 @@ class TelegramParser(HTMLParser):
         self.current = None
         self.capture_text = False
         self.capture_depth = 0
+        self.wrapper_depth = 0
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         classes = (attrs.get("class") or "").split()
         if tag == "div" and "tgme_widget_message_wrap" in classes:
             self.current = {"text": "", "published": None, "url": ""}
+            self.wrapper_depth = 1
+        elif self.current is not None and tag == "div":
+            self.wrapper_depth += 1
         if self.current is None:
             return
         if tag == "div" and "tgme_widget_message_text" in classes:
@@ -157,13 +161,13 @@ class TelegramParser(HTMLParser):
             if self.capture_depth <= 0:
                 self.capture_text = False
                 self.capture_depth = 0
-        if tag == "div" and self.current is not None and not self.capture_text:
-            # The wrapper closes after its text/date descendants.
-            # Keep only meaningful entries; nested divs are harmlessly
-            # filtered by checking for the text block having been collected.
-            if self.current.get("text", "").strip():
-                self.messages.append(self.current)
+        if tag == "div" and self.current is not None:
+            self.wrapper_depth -= 1
+            if self.wrapper_depth <= 0:
+                if self.current.get("text", "").strip():
+                    self.messages.append(self.current)
                 self.current = None
+                self.wrapper_depth = 0
 
 def collect_telegram(articles, seen, errors):
     url = f"https://t.me/s/{OFFICIAL_TELEGRAM}"
