@@ -24,18 +24,10 @@ UA = "Mozilla/5.0 (compatible; TehranSchoolMonitor/2.0; +https://github.com/alim
 TEHRAN = ZoneInfo("Asia/Tehran")
 
 QUERIES = [
-    '"تعطیلی مدارس" تهران',
-    '"مدارس تهران"',
-    '"مدارس تهران" حضوری',
-    '"آموزش و پرورش شهر تهران"',
-    '"مدارس تهران" تعطیل',
-    '"مدارس تهران" غیرحضوری',
-    '"مدارس شهر تهران" (تعطیلی OR غیرحضوری OR مجازی OR حضوری)',
-    '"آموزش و پرورش تهران" مدارس',
-    '"امتحانات مدارس تهران"',
-    '"مدارس تهران" (آلودگی هوا OR برف OR سرما OR آنفلوانزا)',
-    'site:tehran.medu.gov.ir مدارس',
-    '(site:irna.ir OR site:isna.ir OR site:mehrnews.com OR site:tasnimnews.com OR site:farsnews.ir OR site:iribnews.ir) تهران مدارس',
+    '"تعطیلی مدارس تهران" OR "غیرحضوری مدارس تهران"',
+    '"مدارس تهران" آموزش OR آموزش‌وپرورش OR کلاس OR دانش‌آموز',
+    '"امتحانات مدارس تهران" OR "حضوری مدارس تهران"',
+    '"مدارس تهران" آلودگی هوا OR برف OR سرما OR آنفلوانزا',
 ]
 DIRECT_FEEDS = [
     "https://www.isna.ir/rss",
@@ -53,7 +45,7 @@ EXCLUDE = (
     "بهارستان", "ری", "شمیرانات", "رودهن", "بومهن", "لواسان",
 )
 STATUS_TERMS = ("تعطیل", "غیرحضوری", "غیر حضوری", "مجازی", "حضوری", "تعلیق")
-SCHOOL_TERMS = ("مدرسه", "مدارس", "کلاس", "دانش‌آموز", "دانش آموز")
+SCHOOL_TERMS = ("مدرسه", "مدارس", "کلاس", "دانش‌آموز", "دانش آموز", "آموزش‌وپرورش", "آموزش و پرورش", "معلم", "امتحان")
 REASONS = [
     (("آلودگی هوا", "آلودگی"), "آلودگی هوا"),
     (("برف", "یخبندان", "سرما", "بارش"), "شرایط جوی، برف یا سرمای شدید"),
@@ -93,7 +85,7 @@ def fetch(url, timeout=8):
         "Accept-Language": "fa-IR,fa;q=0.9,en;q=0.5",
     })
     last_error = None
-    for attempt in range(2):
+    for attempt in range(3):
         try:
             with urlopen(request, timeout=timeout) as response:
                 return response.read()
@@ -101,9 +93,10 @@ def fetch(url, timeout=8):
             last_error = exc
             code = getattr(exc, "code", None)
             retryable = code == 429 or (code is not None and 500 <= code < 600) or isinstance(exc, (URLError, TimeoutError, OSError))
-            if attempt == 1 or not retryable:
+            if attempt == 2 or not retryable:
                 break
-            time.sleep((2, 4)[attempt] + random.random())
+            # Back off more gently when a publisher rate-limits the collector.
+            time.sleep((2, 5, 9)[attempt] + random.random())
     raise last_error
 
 def parse_date(value):
@@ -360,7 +353,7 @@ def collect_google_news(articles, seen, errors):
                 articles.append(article)
         except Exception as exc:
             errors.append({"source": "news_search", "error": str(exc)[:160]})
-        time.sleep(0.4)
+        time.sleep(1.5)
 
 
 def collect_prediction():
@@ -471,8 +464,27 @@ def main():
     collect_telegram(articles, seen, errors)
     # Direct publisher feeds provide a fallback if search RSS is sparse.
     collect_direct_feeds(articles, seen, errors)
-    # Multiple independent searches broaden media coverage; rate limits are retried.
+    # Search fewer, broader queries to avoid Google News rate limits.
     collect_google_news(articles, seen, errors)
+
+    # Keep recent previously collected stories during temporary publisher outages.
+    # This prevents a single 429 or short RSS outage from making the news area empty.
+    cutoff = now - timedelta(days=30)
+    for cached in previous.get("articles", []):
+        if not isinstance(cached, dict) or not cached.get("title"):
+            continue
+        published = parse_date(cached.get("published"))
+        if not published or published < cutoff:
+            continue
+        key = cached.get("id") or article_id(cached["title"])
+        if key in seen:
+            continue
+        seen.add(key)
+        articles.append({
+            key_name: value for key_name, value in cached.items()
+            if key_name in ("id", "title", "summary", "published", "image", "kind",
+                            "regionLabel", "reasonCandidate", "firstPartyName", "firstPartyUrl")
+        })
 
     articles.sort(key=lambda item: item.get("published") or "", reverse=True)
 
