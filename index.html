@@ -34,7 +34,7 @@ body.reduce *{animation:none!important;transition:none!important;scroll-behavior
 <div class="statusrow"><div class="statusicon" id="statusIcon">◌</div><div><div class="statusname" id="statusName">خبر تازه‌ای درباره تعطیلی مدارس تهران منتشر نشده</div><div class="statusdesc" id="statusReason">تا این لحظه اطلاعیه رسمی یا خبر تأییدشده‌ای درباره تعطیلی مدارس شهر تهران دریافت نشده است.</div></div></div>
 <div class="minirow"><span>تاریخ مربوط به وضعیت</span><b id="statusDate">—</b></div>
 <div class="notice" id="statusNotice">وضعیت مدارس فعلاً نامشخص است؛ به‌محض دریافت خبر معتبر، همین بخش به‌روزرسانی می‌شود.</div></div>
-<div class="panel"><div class="sectiontop"><h2>زمان تهران</h2><span class="tag green">Asia/Tehran</span></div><div class="clock"><strong id="clock">--:--:--</strong><small id="jalaliDate">در حال دریافت تاریخ…</small></div>
+<div class="panel"><div class="sectiontop"><h2>زمان تهران</h2><a class="tag green" href="https://www.time.ir/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">ساعت ایران · time.ir ↗</a></div><div class="clock"><strong id="clock">--:--:--</strong><small id="jalaliDate">در حال دریافت تاریخ…</small></div>
 <div class="stats"><div class="stat"><b id="newsCount">۰</b><small>خبرهای مرتبط</small></div><div class="stat"><b id="officialCount">۰</b><small>اطلاعیه رسمی</small></div><div class="stat"><b id="sourceCount">۰</b><small>منابع پایش‌شده</small></div></div>
 <div class="notice" id="monitorState">در حال بررسی زمان آخرین دریافت اطلاعات…</div></div>
 </section>
@@ -74,16 +74,7 @@ body.reduce *{animation:none!important;transition:none!important;scroll-behavior
 const $=id=>document.getElementById(id);
 const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
 const fmtDate=s=>{if(!s)return '—';const d=new Date(s);if(Number.isNaN(d.getTime()))return '—';return new Intl.DateTimeFormat('fa-IR',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Tehran'}).format(d)};
-let tehranTimeOffset=null;let timeSyncStatus='در حال همگام‌سازی ساعت جهانی تهران…';
-async function syncTehranTime(){
- const endpoints=[
-  async()=>{const r=await fetch('https://timeapi.io/api/Time/current/zone?timeZone=Asia/Tehran',{cache:'no-store'});if(!r.ok)throw new Error('timeapi');const d=await r.json();const t=Date.parse(d.dateTime);if(!Number.isFinite(t))throw new Error('invalid time');return t;},
-  async()=>{const r=await fetch('https://worldtimeapi.org/api/timezone/Asia/Tehran',{cache:'no-store'});if(!r.ok)throw new Error('worldtime');const d=await r.json();const t=Number(d.unixtime)*1000;if(!Number.isFinite(t))throw new Error('invalid time');return t;}
- ];
- for(const getTime of endpoints){try{const before=Date.now();const serverTime=await getTime();const after=Date.now();tehranTimeOffset=serverTime-(before+after)/2;timeSyncStatus='ساعت همگام‌شده با سرور جهانی تهران';updateClock();return;}catch(e){}}
- timeSyncStatus='اتصال به سرور زمان برقرار نشد؛ ساعت دستگاه نمایش داده می‌شود';updateClock();
-}
-function updateClock(){const now=new Date(Date.now()+(tehranTimeOffset??0));$('clock').textContent=new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'Asia/Tehran'}).format(now);$('jalaliDate').textContent=new Intl.DateTimeFormat('fa-IR',{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'Asia/Tehran'}).format(now)+' · '+timeSyncStatus}
+function updateClock(){const now=new Date();$('clock').textContent=new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'Asia/Tehran'}).format(now);$('jalaliDate').textContent=new Intl.DateTimeFormat('fa-IR',{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'Asia/Tehran'}).format(now)+' · منطقه زمانی تهران (Asia/Tehran)';}
 let allNews=[],refreshTimer=null;
 function safeText(v){return String(v??'').trim().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function isTodayTehran(value){if(!value)return false;const key=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);const d=new Date(value);return !Number.isNaN(d.getTime())&&key(d)===key(new Date())}
@@ -148,6 +139,6 @@ $('settingsBtn').onclick=()=>$('settingsModal').classList.add('open');$('closeSe
 function applySettings(){document.body.classList.toggle('reduce',$('reduceMotion').checked);document.body.classList.toggle('large',$('largeText').checked);document.body.style.filter=$('contrastMode').checked?'contrast(1.12)':'';if(refreshTimer)clearInterval(refreshTimer);refreshTimer=setInterval(()=>{loadData();loadAirQuality()},Number($('refreshRate').value)||120000)}
 $('saveSettings').onclick=()=>{applySettings();try{localStorage.setItem('ts-settings',JSON.stringify({reduce:$('reduceMotion').checked,large:$('largeText').checked,contrast:$('contrastMode').checked,rate:$('refreshRate').value}))}catch{}$('settingsModal').classList.remove('open');toast('تنظیمات ذخیره شد.')};
 try{const s=JSON.parse(localStorage.getItem('ts-settings')||'{}');$('reduceMotion').checked=!!s.reduce;$('largeText').checked=!!s.large;$('contrastMode').checked=!!s.contrast;if(s.rate)$('refreshRate').value=s.rate}catch{}
-applySettings();updateClock();syncTehranTime();setInterval(updateClock,1000);setInterval(syncTehranTime,10*60*1000);loadData();loadAirQuality();setTimeout(()=>$('site-loader').classList.add('is-hidden'),5000);
+applySettings();updateClock();setInterval(updateClock,1000);loadData();loadAirQuality();setTimeout(()=>$('site-loader').classList.add('is-hidden'),5000);
 </script>
 </body></html>
