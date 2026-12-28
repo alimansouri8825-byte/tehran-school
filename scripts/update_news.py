@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Collect Tehran-city school-status coverage from Google News RSS.
+Publisher identity and URLs are kept in JSON for internal verification only;
+the public UI intentionally does not display them.
+"""
+import json, os, re, time, hashlib
+from datetime import datetime, timezone
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+from xml.etree import ElementTree as ET
+from html import unescape
+
+OUT = "news.json"
+UA = "Mozilla/5.0 (compatible; TehranSchoolMonitor/1.0)"
+QUERIES = [
+    '"تعطیلی مدارس" تهران',
+    '"غیرحضوری" مدارس تهران',
+    '"مدارس تهران" "حضوری"',
+    '"آموزش و پرورش شهر تهران" تعطیلی',
+    'site:tehran.medu.gov.ir مدارس تهران',
+    'site:medu.gov.ir تهران مدارس تعطیلی',
+    'site:irna.ir تهران تعطیلی مدارس',
+    'site:isna.ir تهران تعطیلی مدارس',
+    'site:mehrnews.com تهران تعطیلی مدارس',
+    'site:tasnimnews.com تهران تعطیلی مدارس',
+    'site:farsnews.ir تهران تعطیلی مدارس',
+    'site:iribnews.ir تهران تعطیلی مدارس',
+]
+OFFICIAL_DOMAINS = ("tehran.medu.gov.ir", "medu.gov.ir", "gov.ir", "ostan-th.ir")
+EXCLUDE = ("کرج", "البرز", "پردیس", "دماوند", "فیروزکوه", "ورامین", "قرچک",
+           "پاکدشت", "شهریار", "قدس", "ملارد", "رباط کریم", "اسلامشهر",
+           "بهارستان", "ری", "شمیرانات", "رودهن", "بومهن", "لواسان")
+TEHRAN_TERMS = ("تهران", "شهر تهران", "تهرانی", "پایتخت")
+TERMS = ("مدرسه", "مدارس", "آموزش و پرورش", "تعطیلی", "غیرحضوری", "حضوری", "مجازی")
+REASONS = [
+    (("آلودگی هوا", "آلودگی"), "آلودگی هوا"),
+    (("برف", "یخبندان", "سرما", "بارش"), "شرایط جوی، برف یا سرمای شدید"),
+    (("آنفلوانزا", "بیماری", "کرونا", "شیوع"), "شیوع بیماری"),
+    (("ناترازی انرژی", "مدیریت مصرف انرژی", "کمبود برق", "گاز"), "مدیریت مصرف انرژی"),
+    (("زلزله", "شرایط اضطراری"), "شرایط اضطراری"),
+]
+def clean(s):
+    s = unescape(re.sub(r"<[^>]+>", " ", s or ""))
+    return re.sub(r"\s+", " ", s).strip()
+def fetch(url):
+    req = Request(url, headers={"User-Agent": UA})
+    with urlopen(req, timeout=18) as res:
+        return res.read()
+def local_date(dt):
+    return dt.astimezone(timezone.utc).isoformat() if dt else None
+def parse_date(s):
+    if not s: return None
+    try:
+        from email.utils import parsedate_to_datetime
+        d = parsedate_to_datetime(s)
+        return d.astimezone(timezone.utc)
+    except Exception: return None
+def region_ok(text):
+    t = text.replace("ي","ی").replace("ك","ک")
+    if any(x in t for x in EXCLUDE): return False
+    return any(x in t for x in TEHRAN_TERMS) and any(x in t for x in TERMS)
+def kind_for(domain, title, summary):
+    if any(domain.endswith(d) for d in OFFICIAL_DOMAINS):
+        return "official"
+    return "media"
+def reason_for(text):
+    for words, label in REASONS:
+        if any(w in text for w in words): return label
+    return "دلیل هنوز به‌صورت رسمی اعلام نشده است."
+def main():
+    now = datetime.now(timezone.utc)
+    articles, errors, seen = [], [], set()
+    for query in QUERIES:
+        url = "https://news.google.com/rss/search?q=" + quote(query + " when:3d") + "&hl=fa&gl=IR&ceid=IR:fa"
+        try:
+            root = ET.fromstring(fetch(url))
+            for item in root.findall(".//item"):
+                title = clean(item.findtext("title"))
+                desc = clean(item.findtext("description"))
+                link = (item.findtext("link") or "").strip()
+                pub = parse_date(item.findtext("pubDate"))
+                source_el = item.find("source")
+                publisher = clean(source_el.text if source_el is not None else "")
+                source_url = source_el.attrib.get("url","") if source_el is not None else ""
+                full = title + " " + desc
+                if not title or not link or not region_ok(full): continue
+                key = hashlib.sha1(re.sub(r"[^\w]", "", title.lower()).encode("utf-8")).hexdigest()
+                if key in seen: continue
+                seen.add(key)
+                domain = ""
+                try:
+                    from urllib.parse import urlparse
+                    domain = urlparse(source_url or link).netloc.lower()
+                except Exception: pass
+                kind = kind_for(domain, title, desc)
+                # The RSS thumbnail is optional; image extraction is deliberately
+                # best-effort so a blocked publisher never breaks the feed.
+                image = ""
+                articles.append({
+                    "id": key, "title": title, "summary": desc[:420],
+                    "published": local_date(pub), "image": image,
+                    "kind": kind, "regionLabel": "شهر تهران",
+                    "sourceName": publisher, "sourceUrl": source_url,
+                    "articleUrl": link, "domain": domain,
+                    "reasonCandidate": reason_for(full)
+                })
+        except Exception as exc:
+            errors.append({"query": query, "error": str(exc)[:180]})
+        time.sleep(0.15)
+    articles.sort(key=lambda x: x.get("published") or "", reverse=True)
+    # No automatic closure decision from media coverage. A verified official
+    # statement needs a direct official-source match and explicit status phrase.
+    status = {
+        "value": "unknown", "official": False,
+        "reason": "دلیل رسمی هنوز اعلام نشده است.",
+        "forDate": None,
+        "note": "گزارش رسانه‌ای به‌تنهایی وضعیت قطعی مدارس را مشخص نمی‌کند."
+    }
+    official_candidates = [a for a in articles if a["kind"] == "official"]
+    for a in official_candidates:
+        t = a["title"] + " " + a["summary"]
+        if any(k in t for k in ("غیرحضوری", "مجازی", "تعطیل", "تعطیلی", "حضوری")):
+            # A headline from an official-domain result can be shown as an
+            # official candidate; the status remains unknown until human review
+            # because RSS snippets may be incomplete or refer to another date.
+            status["note"] = "اطلاعیه‌ای از دامنه رسمی پیدا شده، اما تاریخ و دامنه دقیق اجرا نیازمند بررسی متن کامل است."
+            break
+    data = {
+        "generatedAt": now.isoformat(), "lastChecked": now.isoformat(),
+        "sourcesMonitored": len(QUERIES),
+        "healthLabel": "پایش انجام شد" if not errors else "برخی دریافت‌ها ناموفق بود",
+        "healthPercent": round(100 * (len(QUERIES)-len(errors)) / len(QUERIES)),
+        "errors": errors, "status": status, "history": [],
+        "articles": articles[:80]
+    }
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    print("articles:", len(articles), "errors:", len(errors))
+if __name__ == "__main__":
+    main()
