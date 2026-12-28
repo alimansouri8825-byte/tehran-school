@@ -1,17 +1,57 @@
 {
-  "generatedAt": null,
-  "lastChecked": null,
-  "sourcesMonitored": 0,
-  "healthLabel": "در انتظار اجرای پایش",
-  "healthPercent": 0,
-  "errors": [],
+  "generatedAt": "2026-12-28T10:01:27.853483+00:00",
+  "lastChecked": "2026-12-28T10:01:27.853483+00:00",
+  "sourcesMonitored": 12,
+  "healthLabel": "برخی دریافت‌ها ناموفق بود",
+  "healthPercent": 58,
+  "errors": [
+    {
+      "query": "\"تعطیلی مدارس\" تهران",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "query": "\"غیرحضوری\" مدارس تهران",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "query": "\"آموزش و پرورش شهر تهران\" تعطیلی",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "query": "site:tasnimnews.com تهران تعطیلی مدارس",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "query": "site:farsnews.ir تهران تعطیلی مدارس",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
   "status": {
     "value": "unknown",
     "official": false,
     "reason": "دلیل رسمی هنوز اعلام نشده است.",
     "forDate": null,
-    "note": "این نسخه هنوز اطلاعیه رسمی تأییدشده‌ای دریافت نکرده است."
+    "note": "گزارش رسانه‌ای به‌تنهایی وضعیت قطعی مدارس را مشخص نمی‌کند."
+  },
+  "prediction": {
+    "label": "شواهد کافی نیست",
+    "detail": "تا دریافت داده‌های قابل‌اتکا و چندمنبعی، پیش‌بینی تعطیلی ارائه نمی‌شود."
   },
   "history": [],
-  "articles": []
+  "articles": [
+    {
+      "id": "3f913e7b15f17bacfe04bfed2049021354f4ad08",
+      "title": "شهر تهران - وزارت آموزش و پرورش",
+      "summary": "شهر تهران وزارت آموزش و پرورش",
+      "published": "2026-12-28T07:32:48+00:00",
+      "image": "",
+      "kind": "official",
+      "regionLabel": "شهر تهران",
+      "sourceName": "وزارت آموزش و پرورش",
+      "sourceUrl": "https://tehran.medu.gov.ir",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiQEFVX3lxTFBfRC1ZSnhZdnF5dE9ZaUg2SFNNZk9YSzVvZG5CM3BZVjJ5enNmZjVGRUdha1FuV3R4bkoyQVBYUnk?oc=5",
+      "domain": "tehran.medu.gov.ir",
+      "reasonCandidate": "دلیل هنوز به‌صورت رسمی اعلام نشده است."
+    }
+  ]
 }
