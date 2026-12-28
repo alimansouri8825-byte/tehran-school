@@ -408,9 +408,16 @@ def main():
             continue
 
         says_not_closed = any(term in normalized for term in ("تعطیل نیست", "تعطیلی منتفی", "تعطیل نخواهد بود"))
+        explicit_closure = bool(re.search(
+            r"(?:مدارس|مدرسه).{0,100}(?:تعطیل است|تعطیل هستند|تعطیل شد|تعطیل خواهند بود|تعطیل اعلام شد|تعطیل اعلام می‌شود|تعطیل می‌باشد|تعطیل می‌گردد)",
+            normalized,
+        )) or bool(re.search(
+            r"(?:تعطیل است|تعطیل هستند|تعطیل شد|تعطیل خواهند بود).{0,100}(?:مدارس|مدرسه)",
+            normalized,
+        ))
         negative_mode = (
             any(term in normalized for term in ("غیرحضوری", "غیر حضوری", "مجازی", "آنلاین"))
-            or ("تعطیل" in normalized and not says_not_closed)
+            or (explicit_closure and not says_not_closed)
         )
         positive_mode = "حضوری" in normalized and not negative_mode
 
