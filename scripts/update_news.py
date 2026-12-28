@@ -390,6 +390,7 @@ def main():
         "reason": "تا ساعت ۱۰ شب منتظر اطلاعیه رسمی درباره وضعیت مدارس تهران هستیم.",
         "forDate": tomorrow.isoformat(),
         "note": "اگر تا ساعت ۲۲:۰۰ اطلاعیه رسمی تعطیلی منتشر نشود، وضعیت به‌صورت پیش‌فرض حضوری نمایش داده می‌شود؛ اطلاعیه رسمی بعدی می‌تواند آن را به غیرحضوری تغییر دهد.",
+        "details": {key: {"value": "unknown", "note": "اطلاعیه صریحی برای این مورد ثبت نشده است."} for key in ("primary", "lower_secondary", "upper_secondary", "exams")},
     }
 
     # Same-day official Ministry channel notices take priority over the 10 PM default.
@@ -404,6 +405,27 @@ def main():
     for article in sorted(official_candidates, key=lambda a: a.get("published") or "", reverse=True):
         notice_text = clean(article.get("title", "") + " " + article.get("summary", ""))
         normalized = notice_text.replace("ي", "ی").replace("ك", "ک")
+        # Record level/exam status only when the same sentence explicitly names
+        # that group and clearly states an in-person or remote/cancelled outcome.
+        sentences = re.split(r"[؛.!؟\\n]+", normalized)
+        scoped_groups = {
+            "primary": ("ابتدایی", "دبستان"),
+            "lower_secondary": ("متوسطه اول", "راهنمایی"),
+            "upper_secondary": ("متوسطه دوم",),
+            "exams": ("امتحان", "آزمون"),
+        }
+        for group_key, terms in scoped_groups.items():
+            for sentence in sentences:
+                if not any(term in sentence for term in terms):
+                    continue
+                remote = any(term in sentence for term in ("غیرحضوری", "غیر حضوری", "مجازی", "آنلاین", "لغو امتحان", "امتحانات لغو"))
+                onsite = any(term in sentence for term in ("حضوری", "برگزار می‌شود", "برگزار خواهد شد")) and not remote
+                if remote or onsite:
+                    status["details"][group_key] = {
+                        "value": "online" if remote else "in_person",
+                        "note": "بر اساس عبارت صریح اطلاعیه رسمی؛ جزئیات کامل اطلاعیه را بررسی کنید.",
+                    }
+                    break
         if "تهران" not in normalized or not any(term in normalized for term in SCHOOL_TERMS):
             continue
 
