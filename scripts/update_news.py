@@ -47,6 +47,25 @@ REASONS = [
     (("زلزله", "شرایط اضطراری"), "شرایط اضطراری"),
 ]
 
+FIRST_PARTY_SITES = {
+    ("alimansouri8825-byte.github.io", "/tehran-air"): ("TEHRAN AIR", "https://alimansouri8825-byte.github.io/tehran-air/"),
+    ("alimansouri8825-byte.github.io", "/mansouri-game"): ("MANSOURI GAME", "https://alimansouri8825-byte.github.io/mansouri-game/"),
+}
+
+def first_party_identity(url):
+    """Expose a publisher label/link only for the user's own published sites."""
+    try:
+        parsed = urlparse(url)
+        path = parsed.path.rstrip("/")
+        if parsed.scheme != "https":
+            return None
+        for (host, prefix), identity in FIRST_PARTY_SITES.items():
+            if parsed.hostname == host and (path == prefix or path.startswith(prefix + "/")):
+                return identity
+    except Exception:
+        pass
+    return None
+
 def clean(value):
     value = unescape(re.sub(r"<[^>]+>", " ", value or ""))
     value = value.replace("\u200c", " ")
@@ -234,7 +253,8 @@ def collect_google_news(articles, seen, errors):
                     if candidate.startswith("https://"):
                         image = candidate
                         break
-                articles.append({
+                first_party = first_party_identity(source_url or link)
+                article = {
                     "id": key,
                     "title": title,
                     "summary": summary[:420],
@@ -247,7 +267,10 @@ def collect_google_news(articles, seen, errors):
                     "articleUrl": link,
                     "domain": domain,
                     "reasonCandidate": reason_for(combined),
-                })
+                }
+                if first_party:
+                    article["firstPartyName"], article["firstPartyUrl"] = first_party
+                articles.append(article)
         except Exception as exc:
             errors.append({"source": "news_search", "error": str(exc)[:160]})
         time.sleep(0.4)
@@ -285,11 +308,20 @@ def main():
             status["note"] = "گزارشی از یک منبع رسمی پیدا شده؛ اما تاریخ و محدوده اجرای اطلاعیه باید از متن کامل بررسی شود."
             break
 
-    public_articles = [
-        {key: value for key, value in article.items()
-         if key not in ("sourceName", "sourceUrl", "articleUrl", "domain")}
-        for article in articles[:80]
-    ]
+    public_articles = []
+    for article in articles[:80]:
+        public_article = {
+            key: value for key, value in article.items()
+            if key not in ("sourceName", "sourceUrl", "articleUrl", "domain")
+        }
+        # Only first-party projects may have a public publisher label or link.
+        identity = first_party_identity(article.get("sourceUrl") or article.get("articleUrl") or "")
+        if identity:
+            public_article["firstPartyName"], public_article["firstPartyUrl"] = identity
+        else:
+            public_article.pop("firstPartyName", None)
+            public_article.pop("firstPartyUrl", None)
+        public_articles.append(public_article)
     total_checks = len(QUERIES) + 1
     success_checks = total_checks - len(errors)
     local_now = now.astimezone(TEHRAN)
