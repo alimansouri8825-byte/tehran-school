@@ -29,3 +29,10 @@
 در Settings → Pages، منبع را روی Deploy from a branch و شاخه main / پوشه root قرار دهید. در Settings → Actions → General، اجازه اجرای workflowها و مجوز نوشتن محتوا برای Actions باید فعال باشد.
 
 ساخته‌شده توسط **MANSOURI GAME**.
+
+
+## Tehran air-quality panel
+
+The dashboard reads the shared `data/air-quality.json` snapshot published by the TEHRAN AIR project. It prefers the TEHRAN AIR GitHub Pages URL and uses the matching public repository file as a fallback. The shared snapshot is refreshed every 15 minutes by the TEHRAN AIR workflow. TEHRAN SCHOOL refuses to display snapshots older than 90 minutes as current data.
+
+The displayed US AQI, European AQI, PM2.5 and PM10 are model-based Open-Meteo values for central Tehran, not direct readings from municipal monitoring stations. The panel links back to TEHRAN AIR for the full dashboard.
