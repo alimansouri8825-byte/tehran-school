@@ -15,6 +15,14 @@ class MonitorTests(unittest.TestCase):
         self.assertTrue(update_news.region_ok("مدارس تهران فردا غیرحضوری است"))
     def test_stable_deduplication(self):
         self.assertEqual(update_news.article_id("تعطیلی مدارس تهران"), update_news.article_id("تعطیلی مدارس تهران"))
+    def test_own_site_has_public_identity(self):
+        self.assertEqual(update_news.first_party_identity("https://alimansouri8825-byte.github.io/tehran-air/"), ("TEHRAN AIR", "https://alimansouri8825-byte.github.io/tehran-air/"))
+        self.assertEqual(update_news.first_party_identity("https://alimansouri8825-byte.github.io/mansouri-game/"), ("MANSOURI GAME", "https://alimansouri8825-byte.github.io/mansouri-game/"))
+    def test_external_publisher_has_no_public_identity(self):
+        self.assertIsNone(update_news.first_party_identity("https://www.irna.ir/news/123"))
+        self.assertIsNone(update_news.first_party_identity("https://news.google.com/rss/articles/123"))
+    def test_lookalike_domain_is_rejected(self):
+        self.assertIsNone(update_news.first_party_identity("https://alimansouri8825-byte.github.io.evil.example/tehran-air/"))
     def test_telegram_parser(self):
         sample = '<div class="tgme_widget_message_wrap"><div class="tgme_widget_message"><div class="tgme_widget_message_text">مدارس تهران فردا غیرحضوری است</div><a class="tgme_widget_message_date" datetime="2026-12-28T10:00:00+00:00" href="https://t.me/irimedu/123"></a></div></div>'
         parser = update_news.TelegramParser()
@@ -46,6 +54,8 @@ def validate_site():
     js="".join(parser.js)
     if "loadAirQuality" not in js or "tehran-air/data/air-quality.json" not in js:
         raise AssertionError("TEHRAN AIR data integration is missing")
+    if "function firstPartyBadge" not in js or "منبع داخلی:" not in js:
+        raise AssertionError("first-party source badge is missing")
     if "90*60*1000" not in js:
         raise AssertionError("air-data freshness guard is missing")
     refs=set(re.findall(r"\$\(['\"]([^'\"]+)['\"]\)", js))
@@ -58,8 +68,13 @@ def validate_site():
     feed=json.loads((root/"news.json").read_text(encoding="utf-8"))
     if not isinstance(feed.get("articles"),list): raise AssertionError("articles must be an array")
     hidden={"sourceName","sourceUrl","articleUrl","domain"}
+    allowed={"TEHRAN AIR":"https://alimansouri8825-byte.github.io/tehran-air/","MANSOURI GAME":"https://alimansouri8825-byte.github.io/mansouri-game/"}
     for i,a in enumerate(feed["articles"]):
-        if hidden.intersection(a): raise AssertionError(f"publisher metadata leaked in article {i}")
+        if hidden.intersection(a): raise AssertionError(f"external publisher metadata leaked in article {i}")
+        if "firstPartyName" in a or "firstPartyUrl" in a:
+            name=a.get("firstPartyName")
+            if name not in allowed or a.get("firstPartyUrl")!=allowed[name]:
+                raise AssertionError(f"unapproved first-party identity in article {i}")
         for key in ("id","title","kind","regionLabel"):
             if not a.get(key): raise AssertionError(f"article {i} missing {key}")
     print(f"Dashboard HTML/JS OK; {len(parser.ids)} IDs; air-quality panel and freshness guard OK; feed JSON OK; {len(feed['articles'])} public articles")
