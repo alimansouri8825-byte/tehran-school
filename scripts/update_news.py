@@ -52,14 +52,14 @@ def clean(value):
     value = value.replace("\u200c", " ")
     return re.sub(r"\s+", " ", value).strip()
 
-def fetch(url, timeout=18):
+def fetch(url, timeout=8):
     request = Request(url, headers={
         "User-Agent": UA,
         "Accept": "application/rss+xml, application/xml, text/html;q=0.9, */*;q=0.8",
         "Accept-Language": "fa-IR,fa;q=0.9,en;q=0.5",
     })
     last_error = None
-    for attempt in range(3):
+    for attempt in range(2):
         try:
             with urlopen(request, timeout=timeout) as response:
                 return response.read()
@@ -67,9 +67,9 @@ def fetch(url, timeout=18):
             last_error = exc
             code = getattr(exc, "code", None)
             retryable = code == 429 or (code is not None and 500 <= code < 600) or isinstance(exc, (URLError, TimeoutError, OSError))
-            if attempt == 2 or not retryable:
+            if attempt == 1 or not retryable:
                 break
-            time.sleep((3, 7)[attempt] + random.random())
+            time.sleep((2, 4)[attempt] + random.random())
     raise last_error
 
 def parse_date(value):
@@ -172,7 +172,7 @@ class TelegramParser(HTMLParser):
 def collect_telegram(articles, seen, errors):
     url = f"https://t.me/s/{OFFICIAL_TELEGRAM}"
     try:
-        raw = fetch(url, timeout=14).decode("utf-8", "replace")
+        raw = fetch(url, timeout=8).decode("utf-8", "replace")
         parser = TelegramParser()
         parser.feed(raw)
         for message in parser.messages:
@@ -250,7 +250,7 @@ def collect_google_news(articles, seen, errors):
                 })
         except Exception as exc:
             errors.append({"source": "news_search", "error": str(exc)[:160]})
-        time.sleep(0.7)
+        time.sleep(0.4)
 
 def main():
     now = datetime.now(timezone.utc)
