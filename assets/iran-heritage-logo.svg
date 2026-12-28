@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b0"/><stop offset=".48" stop-color="#d8a84e"/><stop offset="1" stop-color="#8d5b20"/></linearGradient>
+ <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e8d7ad"/><stop offset="1" stop-color="#92734b"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M256 20 438 88v150c0 116-72 203-182 254C146 441 74 354 74 238V88z" fill="#080d0a" stroke="url(#gold)" stroke-width="13"/>
+<path d="M256 43 416 103v133c0 102-62 180-160 229-98-49-160-127-160-229V103z" fill="none" stroke="#39ff68" stroke-opacity=".48" stroke-width="3"/>
+<!-- Persepolis terrace and columns -->
+<g fill="url(#gold)" stroke="#65451e" stroke-width="3">
+ <path d="M111 320h290v17H111zM126 303h260v14H126zM143 288h226v12H143z"/>
+ <path d="M158 196h22v91h-22zM205 196h22v91h-22zM285 196h22v91h-22zM332 196h22v91h-22z"/>
+ <path d="m151 190 18-21 18 21v9h-36zM198 190l18-21 18 21v9h-36zM278 190l18-21 18 21v9h-36zM325 190l18-21 18 21v9h-36z"/>
+ <path d="M145 203h48v8h-48zM192 203h48v8h-48zM272 203h48v8h-48zM319 203h48v8h-48z"/>
+</g>
+<!-- Cyrus tomb silhouette -->
+<g fill="url(#stone)" stroke="#6e542f" stroke-width="3" filter="url(#glow)">
+ <path d="M202 158h108v12H202zM211 145h90v13h-90zM220 132h72v13h-72zM229 119h54v13h-54z"/>
+ <path d="M237 81h38v38h-38z"/>
+</g>
+<path d="M237 81h38l-19-16z" fill="#d8a84e" stroke="#6e542f" stroke-width="3"/>
+<!-- winged sun inspired rosette -->
+<g fill="none" stroke="#39ff68" stroke-width="5" stroke-linecap="round" opacity=".9">
+ <path d="M174 103c-22-17-42-17-61-4 18 2 32 9 44 21M338 103c22-17 42-17 61-4-18 2-32 9-44 21"/>
+ <path d="M256 92v26M244 105h24M249 94l14 22M263 94l-14 22"/>
+</g>
+<circle cx="256" cy="256" r="8" fill="#ff3154" stroke="#ffe0a0" stroke-width="3"/>
+<path d="M166 365h180" stroke="#39ff68" stroke-width="5" stroke-linecap="round"/>
+<text x="256" y="405" fill="#f3d99d" font-family="serif" font-size="29" font-weight="bold" text-anchor="middle" letter-spacing="4">IRAN</text>
+<text x="256" y="434" fill="#39ff68" font-family="sans-serif" font-size="13" text-anchor="middle" letter-spacing="3">HERITAGE</text>
+</svg>
