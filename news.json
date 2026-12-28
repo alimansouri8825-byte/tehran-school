@@ -1,0 +1,17 @@
+{
+  "generatedAt": null,
+  "lastChecked": null,
+  "sourcesMonitored": 0,
+  "healthLabel": "در انتظار اجرای پایش",
+  "healthPercent": 0,
+  "errors": [],
+  "status": {
+    "value": "unknown",
+    "official": false,
+    "reason": "دلیل رسمی هنوز اعلام نشده است.",
+    "forDate": null,
+    "note": "این نسخه هنوز اطلاعیه رسمی تأییدشده‌ای دریافت نکرده است."
+  },
+  "history": [],
+  "articles": []
+}
