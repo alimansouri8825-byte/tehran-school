@@ -1,16 +1,16 @@
 {
-  "generatedAt": null,
-  "lastChecked": null,
+  "generatedAt": "2026-12-28T10:02:29.621251+00:00",
+  "lastChecked": "2026-12-28T10:02:29.621251+00:00",
   "sourcesMonitored": 5,
-  "healthLabel": "در انتظار اجرای پایش به‌روزشده",
-  "healthPercent": 0,
+  "healthLabel": "پایش انجام شد",
+  "healthPercent": 100,
   "errors": [],
   "status": {
     "value": "unknown",
     "official": false,
     "reason": "دلیل رسمی هنوز اعلام نشده است.",
     "forDate": null,
-    "note": "خبر رسانه‌ای به‌تنهایی وضعیت قطعی مدارس را مشخص نمی‌کند."
+    "note": "گزارش رسانه‌ای به‌تنهایی وضعیت قطعی مدارس را مشخص نمی‌کند."
   },
   "prediction": {
     "label": "شواهد کافی نیست",
