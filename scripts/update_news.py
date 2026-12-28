@@ -9,6 +9,7 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
 from html import unescape
+from html.parser import HTMLParser
 
 OUT = "news.json"
 UA = "Mozilla/5.0 (compatible; TehranSchoolMonitor/1.0)"
@@ -55,6 +56,31 @@ def parse_date(s):
         d = parsedate_to_datetime(s)
         return d.astimezone(timezone.utc)
     except Exception: return None
+class ImageMeta(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.image = ""
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != "meta": return
+        a = dict(attrs)
+        key = (a.get("property") or a.get("name") or "").lower()
+        if key in ("og:image", "twitter:image", "twitter:image:src"):
+            value = (a.get("content") or "").strip()
+            if value.startswith("https://") and not self.image:
+                self.image = value
+
+def extract_image(url):
+    if not url.startswith("https://"): return ""
+    try:
+        req = Request(url, headers={"User-Agent": UA})
+        with urlopen(req, timeout=5) as res:
+            raw = res.read(450000).decode("utf-8", "ignore")
+        parser = ImageMeta()
+        parser.feed(raw)
+        return parser.image
+    except Exception:
+        return ""
+
 def region_ok(text):
     t = text.replace("ي","ی").replace("ك","ک")
     if any(x in t for x in EXCLUDE): return False
@@ -92,10 +118,16 @@ def main():
                     from urllib.parse import urlparse
                     domain = urlparse(source_url or link).netloc.lower()
                 except Exception: pass
-                kind = kind_for(domain, title, desc)
-                # The RSS thumbnail is optional; image extraction is deliberately
-                # best-effort so a blocked publisher never breaks the feed.
+                kind = kind_for(domain, title, desc) if publisher else "unconfirmed"
+                # Prefer a thumbnail supplied by the feed; otherwise try the publisher preview.
                 image = ""
+                for tag in ("{http://search.yahoo.com/mrss/}thumbnail", "{http://search.yahoo.com/mrss/}content"):
+                    node = item.find(tag)
+                    if node is not None:
+                        candidate = node.attrib.get("url", "")
+                        if candidate.startswith("https://"):
+                            image = candidate
+                            break
                 articles.append({
                     "id": key, "title": title, "summary": desc[:420],
                     "published": local_date(pub), "image": image,
@@ -108,6 +140,10 @@ def main():
             errors.append({"query": query, "error": str(exc)[:180]})
         time.sleep(0.15)
     articles.sort(key=lambda x: x.get("published") or "", reverse=True)
+    # Fetch preview images for a small recent batch only.
+    for article in articles[:18]:
+        if not article["image"]:
+            article["image"] = extract_image(article["articleUrl"])
     # No automatic closure decision from media coverage. A verified official
     # statement needs a direct official-source match and explicit status phrase.
     status = {
@@ -130,7 +166,12 @@ def main():
         "sourcesMonitored": len(QUERIES),
         "healthLabel": "پایش انجام شد" if not errors else "برخی دریافت‌ها ناموفق بود",
         "healthPercent": round(100 * (len(QUERIES)-len(errors)) / len(QUERIES)),
-        "errors": errors, "status": status, "history": [],
+        "errors": errors, "status": status,
+        "prediction": {
+            "label": "شواهد کافی نیست",
+            "detail": "تا دریافت داده‌های قابل‌اتکا و چندمنبعی، پیش‌بینی تعطیلی ارائه نمی‌شود."
+        },
+        "history": [],
         "articles": articles[:80]
     }
     with open(OUT, "w", encoding="utf-8") as f:
