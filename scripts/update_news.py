@@ -123,12 +123,12 @@ def is_excluded_region(text):
             return True
     return False
 
-def region_ok(text, require_tehran=True):
+def region_ok(text, require_tehran=True, region_text=None):
     normalized = clean(text).replace("ي", "ی").replace("ك", "ک")
     return (
         (not require_tehran or "تهران" in normalized)
         and any(term in normalized for term in SCHOOL_TERMS)
-        and not is_excluded_region(normalized)
+        and not is_excluded_region(clean(region_text if region_text is not None else normalized))
     )
 
 def reason_for(text):
@@ -241,7 +241,7 @@ def collect_google_news(articles, seen, errors):
                 # Every Google News query is explicitly Tehran-scoped. Headlines
                 # often omit the city name even when the search result is local,
                 # so use the query scope here while still rejecting other cities.
-                if not title or not link or not region_ok(combined, require_tehran=False):
+                if not title or not link or not region_ok(combined, require_tehran=False, region_text=title):
                     continue
                 key = article_id(title)
                 if key in seen:
