@@ -25,10 +25,14 @@ TEHRAN = ZoneInfo("Asia/Tehran")
 
 QUERIES = [
     '"تعطیلی مدارس" تهران',
-    '"غیرحضوری" مدارس تهران',
-    '"مدارس تهران" (تعطیل OR مجازی OR حضوری)',
-    'site:tehran.medu.gov.ir (تعطیلی OR غیرحضوری OR مجازی) مدارس',
-    '(site:irna.ir OR site:isna.ir OR site:mehrnews.com OR site:tasnimnews.com OR site:farsnews.ir OR site:iribnews.ir) تهران مدارس تعطیلی',
+    '"مدارس تهران" تعطیل',
+    '"مدارس تهران" غیرحضوری',
+    '"مدارس شهر تهران" (تعطیلی OR غیرحضوری OR مجازی OR حضوری)',
+    '"آموزش و پرورش تهران" مدارس',
+    '"امتحانات مدارس تهران"',
+    '"مدارس تهران" (آلودگی هوا OR برف OR سرما OR آنفلوانزا)',
+    'site:tehran.medu.gov.ir مدارس',
+    '(site:irna.ir OR site:isna.ir OR site:mehrnews.com OR site:tasnimnews.com OR site:farsnews.ir OR site:iribnews.ir) تهران مدارس',
 ]
 OFFICIAL_DOMAINS = ("tehran.medu.gov.ir", "medu.gov.ir", "gov.ir", "ostan-th.ir")
 OFFICIAL_TELEGRAM = "irimedu"
@@ -119,10 +123,10 @@ def is_excluded_region(text):
             return True
     return False
 
-def region_ok(text):
+def region_ok(text, require_tehran=True):
     normalized = clean(text).replace("ي", "ی").replace("ك", "ک")
     return (
-        "تهران" in normalized
+        (not require_tehran or "تهران" in normalized)
         and any(term in normalized for term in SCHOOL_TERMS)
         and any(term in normalized for term in STATUS_TERMS)
         and not is_excluded_region(normalized)
@@ -223,7 +227,7 @@ def collect_telegram(articles, seen, errors):
 
 def collect_google_news(articles, seen, errors):
     for query in QUERIES:
-        url = "https://news.google.com/rss/search?q=" + quote(query + " when:7d") + "&hl=fa&gl=IR&ceid=IR:fa"
+        url = "https://news.google.com/rss/search?q=" + quote(query + " when:14d") + "&hl=fa&gl=IR&ceid=IR:fa"
         try:
             root = ET.fromstring(fetch(url))
             for item in root.findall(".//item"):
@@ -235,7 +239,10 @@ def collect_google_news(articles, seen, errors):
                 publisher = clean(source.text if source is not None else "")
                 source_url = source.attrib.get("url", "") if source is not None else ""
                 combined = title + " " + summary
-                if not title or not link or not region_ok(combined):
+                # Every Google News query is explicitly Tehran-scoped. Headlines
+                # often omit the city name even when the search result is local,
+                # so use the query scope here while still rejecting other cities.
+                if not title or not link or not region_ok(combined, require_tehran=False):
                     continue
                 key = article_id(title)
                 if key in seen:
