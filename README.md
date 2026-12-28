@@ -36,3 +36,11 @@
 The dashboard reads the shared `data/air-quality.json` snapshot published by the TEHRAN AIR project. It prefers the TEHRAN AIR GitHub Pages URL and uses the matching public repository file as a fallback. The shared snapshot is refreshed every 15 minutes by the TEHRAN AIR workflow. TEHRAN SCHOOL refuses to display snapshots older than 90 minutes as current data.
 
 The displayed US AQI, European AQI, PM2.5 and PM10 are model-based Open-Meteo values for central Tehran, not direct readings from municipal monitoring stations. The panel links back to TEHRAN AIR for the full dashboard.
+
+
+## Publisher display policy
+
+- External news publishers are used internally for collection and verification; their names, domains, and article links are not included in public news cards or the public feed.
+- Only the user's own published projects may be identified and linked in the dashboard: **TEHRAN AIR** and **MANSOURI GAME**.
+- First-party labels and links are allowlisted to the exact GitHub Pages project paths. Similar-looking or unrelated domains are not treated as first-party.
+- The Tehran air-quality panel separately identifies and links to the user's TEHRAN AIR project.
